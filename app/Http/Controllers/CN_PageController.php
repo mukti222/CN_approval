@@ -3,9 +3,6 @@
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Bookdraft;
-use App\Models\Customer;
-use App\Models\OrderDetail;
 use App\Models\FormUPCN;
 use App\Models\UpcnSales;
 use App\Models\UPCNApproval;
