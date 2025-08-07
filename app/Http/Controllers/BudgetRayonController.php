@@ -273,3 +273,18 @@ class BudgetRayonController extends Controller
         // return redirect()->back()->with('success', 'Data berhasil disimpan.');
     // }
 }
+
+
+
+// dummy_BR ddl:
+// CREATE TABLE AHDdev3.dbo.dummy_BR (
+// 	id bigint IDENTITY(1,1) NOT NULL,
+// 	CABANG varchar(255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+// 	RAYON varchar(255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+// 	LOB varchar(255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+// 	PERIOD date NULL,
+// 	BUDGET float NULL,
+// 	created_at datetime NULL,
+// 	updated_at datetime NULL,
+// 	CONSTRAINT PK__budgetra__3213E83F81322A2F PRIMARY KEY (id)
+// );
