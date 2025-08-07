@@ -8,6 +8,7 @@
     <!-- Bootstrap 5 CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        
         body {
             background: #eaf4fb;
         }
@@ -39,6 +40,7 @@
             zoom: 80%;
         }
         .custom-table {
+            ZOOM: 85%;
             width: 100%;
             border-collapse: separate;
             border-spacing: 0;
@@ -439,7 +441,9 @@
                         </div>
 
                         <div class="mt-4 text-end">
-                            <button type="submit" class="btn px-4" style="background-color: #6c7ee1; border-radius: 10px; color: #fff; border: none;">Simpan</button>
+                            <button 
+                            disabled 
+                            type="submit" class="btn px-4" style="background-color: #6c7ee1; border-radius: 10px; color: #fff; border: none;">Simpan</button>
                         </div>
                     </form>
                 @endif

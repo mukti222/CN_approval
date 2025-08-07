@@ -11,7 +11,9 @@ class BudgetRayonController extends Controller
 {
     public function budgetrayon_form(Request $request){
         // DATA DUMMY, NANTI PAKE DATABASE untuk ambil RAYON
-        $rayonList = ['RAY1', 'RAY2', 'RAY3', 'RAY4'];
+        // $rayonList = ['BNDG', 'CIREBON', 'RAY3', 'RAY4'];
+        // $rayonList = DB::table('ahd_master_rayon')->pluck('rayon');
+        $rayonList = DB::table('ahd_master_rayon')->pluck('nama_rayon')->toArray();
         // $rayonList = DB::table('BLABLABLA')->select('rayon')
 
         $selectedRayon = $request->input('rayon');
@@ -32,11 +34,11 @@ class BudgetRayonController extends Controller
         $budgetrayon = [];
         $gvet = [];
         if ($selectedRayon && $selectedTahun) {
-            $data = DB::table('budgetrayon')
-            // $data = DB::table('AHD_BUDGET_SALES_RAYON')
-                ->where('rayon', $selectedRayon)
-                ->whereYear('period', $selectedTahun)
-                ->whereIn('lob', $codeLobs)
+            // $data = DB::table('dummy_BR')
+            $data = DB::table('AHD_BUDGET_SALES_RAYON')
+                ->where('RAYON', $selectedRayon)
+                ->whereYear('PERIOD', $selectedTahun)
+                ->whereIn('LOB', $codeLobs)
                 ->get();
 
             // Susun data utama
@@ -46,18 +48,18 @@ class BudgetRayonController extends Controller
                 }
             }
             foreach ($data as $row) {
-                $displayLob = array_search($row->lob, $lobMap);
+                $displayLob = array_search($row->LOB, $lobMap);
                 if ($displayLob) {
-                    $bulan = (int)date('n', strtotime($row->period));
-                    $budgetrayon[$displayLob][$bulan] = $row->budget;
+                    $bulan = (int)date('n', strtotime($row->PERIOD));
+                    $budgetrayon[$displayLob][$bulan] = $row->BUDGET;
                 }
             }
 
             // Data untuk tabel GVET
             foreach ($data as $row) {
-                if ($row->lob === 'GVET') {
-                    $bulan = (int)date('n', strtotime($row->period));
-                    $gvet[$bulan] = $row->budget;
+                if ($row->LOB === 'GVET') {
+                    $bulan = (int)date('n', strtotime($row->PERIOD));
+                    $gvet[$bulan] = $row->BUDGET;
                 }
             }
             for ($bulan = 1; $bulan <= 12; $bulan++) {
@@ -109,7 +111,7 @@ class BudgetRayonController extends Controller
 
         // Update or Insert
         // $affected = DB::table('AHD_BUDGET_SALES_RAYON')->updateOrInsert(
-        $affected = DB::table('budgetrayon')->updateOrInsert(
+        $affected = DB::table('dummy_BR')->updateOrInsert(
             [
                 'rayon' => $validated['rayon'],
                 'lob' => $codeLob,
@@ -158,7 +160,7 @@ class BudgetRayonController extends Controller
                     'period' => $period,
                     'budget' => $value,
                 ]);
-                DB::table('budgetrayon')->updateOrInsert(
+                DB::table('dummy_BR')->updateOrInsert(
                 // DB::table('AHD_BUDGET_SALES_RAYON')->updateOrInsert(
                     [
                         'rayon' => $rayon,
@@ -176,6 +178,5 @@ class BudgetRayonController extends Controller
 
         // return response()->json(['success' => true]);
         return redirect()->back()->with('success', 'Data berhasil disimpan.');
-    
     }
 }

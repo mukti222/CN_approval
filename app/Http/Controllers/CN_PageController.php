@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Models\Bookdraft;
 use App\Models\Customer;
 use App\Models\OrderDetail;
@@ -10,7 +11,6 @@ use App\Models\FormUPCN;
 use App\Models\UpcnSales;
 use App\Models\UPCNApproval;
 use App\Models\InformasiProdukHargadanCN;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class CN_PageController extends Controller 
