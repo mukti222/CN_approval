@@ -3,6 +3,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth; // ⬅ Tambahkan ini
 use App\Http\Controllers\CN_PageController;
 use App\Http\Controllers\CN_UCNApproval;
+use App\Http\Controllers\CN_UPCNApproval;
 use App\Http\Controllers\BudgetRayonController;
 // CN Routes Group
 Route::prefix('cn')->middleware(['auth'])->group(function () {
