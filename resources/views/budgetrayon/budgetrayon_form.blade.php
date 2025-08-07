@@ -442,7 +442,7 @@
 
                         <div class="mt-4 text-end">
                             <button 
-                            disabled 
+                            {{-- disabled  --}}
                             type="submit" class="btn px-4" style="background-color: #6c7ee1; border-radius: 10px; color: #fff; border: none;">Simpan</button>
                         </div>
                     </form>
