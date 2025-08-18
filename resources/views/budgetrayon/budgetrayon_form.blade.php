@@ -246,11 +246,13 @@
         </div>
         <h3 class="modal-title">Berhasil!</h3>
         <p class="modal-message">{{ session('success') }}</p>
+        {{-- 
         <button class="modal-close-btn" onclick="closeModal()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
+        --}}
       </div>
     </div>
     @endif
@@ -492,10 +494,10 @@
         text-align:center; min-width:260px; font-size:1.2rem;">
         <div style="font-size:2.5rem; color:#4ade80; margin-bottom:12px;">&#10003;</div>
         <div style="font-weight:600; margin-bottom:8px;">Berhasil diinput</div>
-        <button onclick="closeModal()" style="
+        {{-- <button onclick="closeModal()" style="
             margin-top:12px; padding:6px 24px; border:none; border-radius:6px; background:#4ade80; color:#fff; font-weight:500; font-size:1rem; cursor:pointer;">
             Tutup
-        </button>
+        </button> --}}
     </div>
 </div>
 </div>

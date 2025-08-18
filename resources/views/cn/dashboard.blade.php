@@ -272,6 +272,35 @@
             ->exists();
     }
 @endphp
+@if($hasAERole && ((!empty($upcn_ditolak_count) && $upcn_ditolak_count != 0) || (!empty($ucn_ditolak_count) && $ucn_ditolak_count != 0)))
+    <div id="notif-container" 
+        style="position: fixed;  top: 60px;  left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 10px; z-index: 9999;">
+        
+        @if(!empty($upcn_ditolak_count) && $upcn_ditolak_count != 0)
+            <div class="notif-item" style="background: linear-gradient(135deg, rgb(255, 127, 127), rgb(255, 120, 120)); color: #fff;  padding: 15px 25px;  border-radius: 8px;  box-shadow: 0 4px 10px rgba(0,0,0,0.2);  font-family: Arial, sans-serif;  font-size: 16px;  font-weight: bold;  opacity: 0;  transform: translateY(-20px);  transition: opacity 0.5s ease, transform 0.5s ease;">
+                🚨 Ada UPCN yang perlu direvisi
+            </div>
+        @endif
+
+        @if(!empty($ucn_ditolak_count) && $ucn_ditolak_count != 0)
+            <div class="notif-item" style="background: linear-gradient(135deg, rgb(255, 127, 127), rgb(255, 120, 120)); color: #fff;  padding: 15px 25px;  border-radius: 8px;  box-shadow: 0 4px 10px rgba(0,0,0,0.2);  font-family: Arial, sans-serif;  font-size: 16px;  font-weight: bold;  opacity: 0;  transform: translateY(-20px);  transition: opacity 0.5s ease, transform 0.5s ease;">
+                🚨 Ada UCN yang perlu direvisi
+            </div>
+        @endif
+    </div>
+@endif
+
+@php
+    $currentUser = Auth::user();
+    $hasAERole = false;
+    if ($currentUser) {
+        $hasAERole = \DB::table('upcn_role_user')
+            ->join('upcn_roles', 'upcn_role_user.upcn_role_id', '=', 'upcn_roles.id')
+            ->where('upcn_role_user.user_id', $currentUser->id)
+            ->where('upcn_roles.role', 'AE')
+            ->exists();
+    }
+@endphp
 @if($hasAERole)
     <div class="dashboard-container">
         <div class="dashboard-actions">
@@ -574,8 +603,6 @@
           </div>
         </div>
 @endif
-
-
         <div style=" display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; background: ; margin-bottom: 60px;">
             <div class="activity" style="border-radius: 30px; width: 1110px; height: 100%; background: #ffff; gap: 20px; display: flex; flex-direction: row; justify-content: center; align-items: ; padding: 10px;">      
                 {{-- jika punya dual role, memunculkan 2 activity yaitu ucn dna upcn --}}
@@ -590,7 +617,14 @@
                            @forelse($ucn_activity as $activity)
                                 @php $isRejected = strtolower($activity->status) === 'rejected'; @endphp
                                 @if(strtolower($activity->status) !== 'pending')
-                                <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" onclick="window.location='{{ url('cn/detail-ucn/'.$activity->id) }}'">
+                                {{-- <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" onclick="window.location='{{ url('cn/detail-ucn/'.$activity->id) }}'">
+                                    <td style="padding:5px;">
+                                        No {{ $activity->no }} {{ $activity->status }} oleh {{ $activity->role }} pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
+                                    </td>
+                                </tr> --}}
+                                <tr class="activity-row ucn-activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" 
+                                    data-url="{{ url('cn/tracking-ucn-approval/'.$activity->id) }}" 
+                                    style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;">
                                     <td style="padding:5px;">
                                         No {{ $activity->no }} {{ $activity->status }} oleh {{ $activity->role }} pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
                                     </td>
@@ -620,11 +654,20 @@
                         @forelse($upcn_activity as $activity)
                             @php $isRejected = strtolower($activity->status) === 'rejected'; @endphp
                             @if(strtolower($activity->status) !== 'pending')
-                            <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" onclick="window.location='{{ url('cn/detail-upcn/'.$activity->id) }}'">
+                            {{-- <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" onclick="window.location='{{ url('cn/tracking-upcn-approval/'.$activity->id) }}'">
                                 <td style="padding:5px;">
                                     No {{ $activity->id }} {{ $activity->status }} oleh {{ $activity->role }} pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
                                 </td>
-                            </tr>
+                            </tr> --}}
+                            <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;">
+                                <td style="padding:5px;">
+                                    <a href="{{ url('cn/tracking-upcn-approval/'.$activity->id) }}" 
+                                       style="display:block; text-decoration:none; color:inherit;">
+                                        No {{ $activity->id }} {{ $activity->status }} oleh {{ $activity->role }} 
+                                        pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
+                                    </a>
+                                </td>
+                            </tr>                            
                             @endif
                         @empty
                             <tr>
@@ -633,7 +676,6 @@
                         @endforelse
                       </tbody>
                     </table>
-
                     </div>
                     <div style="padding-right: 20px;width:100%; height:10px; text-align:right; font-size:12px; color:#888;">
                       *Klik baris untuk melihat detail
@@ -651,10 +693,22 @@
                              @forelse($ucn_activity as $activity)
                                   @php $isRejected = strtolower($activity->status) === 'rejected'; @endphp
                                   @if(strtolower($activity->status) !== 'pending')
-                                  <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" onclick="window.location='{{ url('cn/detail-ucn/'.$activity->id) }}'">
+                                  {{-- <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" 
+                                  onclick="window.location='{{ url('cn/tracking-ucn-approval/'.$activity->id) }}'">
                                       <td style="padding:5px;">
                                           No {{ $activity->no }} {{ $activity->status }} oleh {{ $activity->role }} pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
                                       </td>
+                                  </tr> --}}
+                                  <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" 
+                                        style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;">
+                                        <td style="padding:5px;">
+                                            <a href="{{ url('cn/tracking-ucn-approval/'.$activity->id) }}" 
+                                               style="display:block; width:100%; height:100%; text-decoration:none; color:inherit;">
+                                                No {{ $activity->no }} {{ $activity->status }} 
+                                                oleh {{ $activity->role }} 
+                                                pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
+                                            </a>
+                                        </td>
                                   </tr>
                                   @endif
                               @empty
@@ -681,11 +735,24 @@
                           @forelse($upcn_activity as $activity)
                               @php $isRejected = strtolower($activity->status) === 'rejected'; @endphp
                               @if(strtolower($activity->status) !== 'pending')
-                              <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" onclick="window.location='{{ url('cn/detail-upcn/'.$activity->id) }}'">
+                              {{-- <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" 
+                              onclick="window.location='{{ url('cn/tracking-upcn-approval/'.$activity->id) }}'">
                                   <td style="padding:5px;">
                                       No {{ $activity->id }} {{ $activity->status }} oleh {{ $activity->role }} pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
                                   </td>
+                              </tr> --}}
+                              <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" 
+                              style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;">
+                              <td style="padding:5px;">
+                                  <a href="{{ url('cn/tracking-upcn-approval/'.$activity->id) }}" 
+                                     style="display:block; width:100%; height:100%; text-decoration:none; color:inherit;">
+                                      No {{ $activity->id }} {{ $activity->status }} 
+                                      oleh {{ $activity->role }} 
+                                      pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
+                                  </a>
+                              </td>
                               </tr>
+                          
                               @endif
                           @empty
                               <tr>
@@ -712,10 +779,23 @@
                         @forelse($upcn_activity as $activity)
                             @php $isRejected = strtolower($activity->status) === 'rejected'; @endphp
                             @if(strtolower($activity->status) !== 'pending')
-                            <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" onclick="window.location='{{ url('cn/detail-upcn/'.$activity->id) }}'">
+                            {{-- <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" 
+                               style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" 
+                                onclick="window.location='{{ url('cn/detail-upcn/'.$activity->id) }}'">
                                 <td style="padding:5px;">
                                     No {{ $activity->id }} {{ $activity->status }} oleh {{ $activity->role }} pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
                                 </td>
+                            </tr> --}}
+                            <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" 
+                            style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;">
+                            <td style="padding:5px;">
+                                <a href="{{ url('cn/detail-upcn/'.$activity->id) }}" 
+                                   style="display:block; width:100%; height:100%; text-decoration:none; color:inherit;">
+                                    No {{ $activity->id }} {{ $activity->status }} 
+                                    oleh {{ $activity->role }} 
+                                    pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
+                                </a>
+                            </td>
                             </tr>
                             @endif
                         @empty
@@ -725,7 +805,6 @@
                         @endforelse
                       </tbody>
                     </table>
-
                     </div>
                     <div style="padding-right: 20px;width:100%; height:10px; text-align:right; font-size:12px; color:#888;">
                       *Klik baris untuk melihat detail
@@ -839,7 +918,6 @@
         </div>
     </div>
   </div>
-
 {{-- ======================================== modal UCN Diproses =============================== --}}
     <div id="modal-ucn-diproses" class="custom-modal-overlay" style="display:none;">
         <div class="custom-modal-content">
@@ -886,7 +964,6 @@
             </div>
         </div>
     </div>
- 
 {{-- ======================================== modal UCN ditolak =============================== --}}
     <div id="modal-ucn-ditolak" class="custom-modal-overlay" style="display:none;">
         <div class="custom-modal-content">
@@ -934,7 +1011,6 @@
             </div>
         </div>
     </div>
-
 {{-- ======================================== modal UCN Disetujui =============================== --}}
     <div id="modal-ucn-disetujui" class="custom-modal-overlay" style="display:none;">
         <div class="custom-modal-content">
@@ -985,7 +1061,6 @@
             </div>
         </div>
     </div>
-
 {{-- ======================================== modal UPCN Disetujui =============================== --}}
     <div id="modal-upcn-disetujui" class="custom-modal-overlay" style="display:none;">
         <div class="custom-modal-content">
@@ -1038,7 +1113,6 @@
             </div>
         </div>
     </div>
-    
 {{-- ======================================== modal UPCN ditolak =============================== --}}
     <div id="modal-upcn-ditolak" class="custom-modal-overlay" style="display:none;">
         <div class="custom-modal-content">
@@ -1144,6 +1218,23 @@
         </div>
     </div>
 @endsection
+
+@if(session('error'))
+<!-- Modal -->
+<div class="modal fade" id="errorModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content text-center">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">Peringatan</h5>
+      </div>
+      <div class="modal-body">
+        {{ session('error') }}
+      </div>
+    </div>
+  </div>
+</div>
+@endif
+
 
 
 
@@ -1255,6 +1346,40 @@
 
 {{-- ============================ klik utk modal UCN diproses ===============--}}
 <script>
+
+document.addEventListener("DOMContentLoaded", function () {
+    var errorModal = new bootstrap.Modal(document.getElementById('errorModal'), {
+      backdrop: 'static',
+      keyboard: false
+    });
+    errorModal.show();
+
+    // otomatis tutup setelah 2 detik
+    setTimeout(function () {
+      errorModal.hide();
+    }, 2000);
+  });
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    let notifItems = document.querySelectorAll('#notif-container .notif-item');
+
+    notifItems.forEach((notif, index) => {
+        // Tunda sedikit supaya animasi muncul bergantian
+        setTimeout(() => {
+            notif.style.opacity = "1";
+            notif.style.transform = "translateY(0)";
+        }, 200 * index); // delay berdasarkan urutan
+
+        // Sembunyikan lagi setelah 3 detik
+        setTimeout(() => {
+            notif.style.opacity = "0";
+            notif.style.transform = "translateY(-20px)";
+            setTimeout(() => notif.remove(), 500);
+        }, 3000 + (200 * index)); // delay juga saat keluar
+    });
+});
+
 document.addEventListener('DOMContentLoaded', function() {
   // Helper function
   function setupModal(cardText, modalId, closeBtnId) {
@@ -1310,6 +1435,19 @@ document.addEventListener('DOMContentLoaded', function() {
       card.classList.add('animated');
     }, 700 + i * 120); // delay bertahap
   });
+});
+
+
+// fungsi klik di activity ucn
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.ucn-activity-row').forEach(function (row) {
+        row.addEventListener('click', function () {
+            let url = this.dataset.url;
+            if (url) {
+                window.location.href = url;
+            }
+        });
+    });
 });
 </script>
  

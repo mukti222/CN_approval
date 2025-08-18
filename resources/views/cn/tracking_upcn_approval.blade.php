@@ -142,13 +142,13 @@
                     <a class='button-in-reject-section' href="{{ url('cn/detail-upcn/' . $id_upcn) }}" 
                        class="btn " 
                        style="background-color: white; border-radius: 8px; color: red; font-weight: 600; box-shadow: 0 2px 8px rgba(67,233,123,0.15); border: none; padding: 8px 20px; transition: background 0.3s;">
-                       Lihat Catatan
+                       Detail
                     </a>
-                    <a class='button-in-reject-section' href="{{ url('cn/detail-upcn/' . $id_upcn) }}" 
+                    {{-- <a class='button-in-reject-section' href="{{ url('cn/detail-upcn/' . $id_upcn) }}" 
                         class="btn " 
                         style="background-color: white; border-radius: 8px; color: red; font-weight: 600; box-shadow: 0 2px 8px rgba(67,233,123,0.15); border: none; padding: 8px 20px; transition: background 0.3s;">
                        Revise
-                    </a>
+                    </a> --}}
                   </div>
                 </div>
               </div>

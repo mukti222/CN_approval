@@ -1,29 +1,3 @@
-{{-- 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>@yield('title', 'MyApp')</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  @stack('styles')
-</head>
-
-<body style="height:2000px">
-  @include('layouts.navbar')
-  <div style="height: 100px;"></div>
-  <div class="container mt-4">
-  @yield('content')         
-</div>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  @stack('scripts')
-</body>
-</html> --}}
-
-
-{{-- scroll to top --}}
-
 
 
 <!DOCTYPE html>
@@ -128,7 +102,19 @@
   right: 20px;
   display: none;
   z-index: 1000;
-}</style>
+}
+
+.page-animate-in {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s cubic-bezier(.4,0,.2,1), transform 0.6s cubic-bezier(.4,0,.2,1);
+}
+.page-animate-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+</style>
 
          @include('layouts.footer')
       </div>
@@ -158,13 +144,10 @@
 
     <script>
       let mybutton = document.getElementById("btn-back-to-top");
-      
+    
       if (mybutton) {
-        window.onscroll = function () {
-          scrollFunction();
-        };
-        
-        function scrollFunction() {
+        // pakai addEventListener, bukan onscroll
+        window.addEventListener("scroll", function () {
           if (
             document.body.scrollTop > 20 ||
             document.documentElement.scrollTop > 20
@@ -173,29 +156,21 @@
           } else {
             mybutton.style.display = "none";
           }
-        }
-        
-        mybutton.addEventListener("click", backToTop);
-        
-        function backToTop() {
+        });
+    
+        // klik tombol balik ke atas
+        mybutton.addEventListener("click", function () {
           document.body.scrollTop = 0;
           document.documentElement.scrollTop = 0;
-        }
+        });
       }
     </script>
+    
     @include('layouts.right-sidebar')
   </body>
 </html>
 
 <style>
-.page-animate-in {
-  opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.6s cubic-bezier(.4,0,.2,1), transform 0.6s cubic-bezier(.4,0,.2,1);
-}
-.page-animate-in.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
+
 </style>
 

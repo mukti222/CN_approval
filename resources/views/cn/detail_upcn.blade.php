@@ -327,9 +327,9 @@
 <div class="container detail-upcn-container" style="height: 100%;">
     {{-- tombol kembali --}}
     <div class="d-flex align-items-center mb-2">
-        <a href="{{ route('monitor_upcn') }}" class="btn btn-secondary btn-sm" style="border-radius: 20px; padding: 4px 16px;">
+        <a href="{{ url()->previous() }}" class="btn btn-secondary btn-sm" style="border-radius: 20px; padding: 4px 16px;">
             <i class="fas fa-arrow-left me-2"></i> Kembali
-        </a>
+        </a>        
     </div>
     {{-- ==== --}}
     {{-- ================================= approval selesai --}}
@@ -363,10 +363,16 @@
               </div>
             </div>
             <div class="ripplestyle-success-icon" style="z-index: 100;">
-                <a href="{{ route('print_upcn', ['id' => $upcn->id]) }}" target="_blank"
+                {{-- <a href="{{ route('print_upcn', ['id' => $upcn->id]) }}" target="_blank"
                    onclick="event.stopPropagation();"
                    style="background: #fff; color: #00a085; border: none; border-radius: 15px; padding: 7px 20px; font-size: 1.2rem; font-weight: bolder; box-shadow: 0 2px 8px rgba(0,0,0,0.06); cursor: pointer; transition: box-shadow 0.2s; text-decoration: none; display: inline-block;">
                     Generate PDF
+                </a> --}}
+                <a id="generatePdfBtn"
+                href="{{ route('print_upcn', ['id' => $upcn->id]) }}"
+                target="_blank"
+                style="background: #fff; color: #00a085; border: none; border-radius: 15px; padding: 7px 20px; font-size: 1.2rem; font-weight: bolder; box-shadow: 0 2px 8px rgba(0,0,0,0.06); cursor: pointer; transition: box-shadow 0.2s; text-decoration: none; display: inline-block;">
+                 Generate PDF
                 </a>
             </div>
             <svg class="ripplestyle-ripple-obj">
@@ -558,15 +564,22 @@
                                 $currentUser = Auth::user();
                             @endphp
                             {{-- td Pembuat AE --}}
-                            <td style="text-align: center; background-color: #fff; font-weight: bold; width: 120px; font-size: 12px;">
+                            {{-- <td style="text-align: center; background-color: #fff; font-weight: bold; width: 120px; font-size: 12px;">
                                 <i class="fas fa-calendar-alt me-2"></i>Tanggal dibuat:<br>
                                 <span style="color: #495057; font-size: 12px; width: 120px; display: inline-block;">{{ $upcn->created_at ? $upcn->created_at->format('d M Y') : '-' }}</span>
                             
+                            </td> --}}
+                            <td style="text-align: center; background-color: #fff; font-weight: bold; width: 120px; font-size: 12px;">
+                                <i class="fas fa-calendar-alt me-2"></i>Tanggal dibuat:<br>
+                                <span style="color: #495057; font-size: 12px; width: 120px; display: inline-block;">
+                                    {{ $upcn->created_at ? \Carbon\Carbon::parse($upcn->created_at)->format('d M Y') : '-' }}
+                                </span>
                             </td>
+                            
 
 
                             {{-- td AS --}}
-                            <td style="text-align: center; font-weight: bold; background-color: #fff; width: 120px;">
+                            <td style="text-align: center; font-weight: bold; background-color: #fff; width: 120px; gap:5px;">
                                 @php
                                     $asApproval = $upcn_approvals->where('role', 'AS')->first();
                                     $aeApproval = $upcn_approvals->where('role', 'AE')->first();
@@ -584,6 +597,9 @@
                                 {{-- Jika sudah approve, tampilkan badge --}}
                                 @if($asApproval && $asApproval->status == 'Approved')
                                     <span class="badge badge-approved">Disetujui</span>
+                                    <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $asApproval->id }}">
+                                        <i class="fas fa-sticky-note"></i> See note
+                                    </button>
                                 {{-- Jika sudah reject --}}
                                 @elseif($asApproval && $asApproval->status == 'Rejected')
                                     <div class="approval-action-stack">
@@ -604,15 +620,26 @@
                                             }
                                         @endphp
                                         @if($isAE)
-                                            <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
+                                            {{-- 
+                                            <button class="btn btn-revise" type="button" ="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
                                                 <i class="fas fa-edit"></i> Revise
-                                            </button>
+                                            </button> 
+                                            --}}
+                                            <a href="{{ route('revise_upcn', ['id' => $upcn->id]) }}" class="btn btn-revise">
+                                                <i class="fas fa-edit"></i> Revise
+                                            </a>               
                                         @endif
                                     </div>
                                 {{-- Jika belum, dan user punya role AS serta AE sudah submit/approve, tampilkan tombol tindakan --}}
                                 @elseif($hasASRole && $aeSubmitted)
-                                    <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'AS')">
+                                    {{-- <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'AS')">
                                         <i class="fas fa-cogs me-1"></i>Tindakan
+                                    </button> --}}
+                                    <button class="btn btn-tindakan as-action-btn" 
+                                       type="button" 
+                                       data-upcn-id="{{ $upcn->id }}" 
+                                       data-action-type="AS">
+                                       <i class="fas fa-cogs me-1"></i>Tindakan
                                     </button>
                                 {{-- Jika status lain --}}
                                 @else
@@ -639,6 +666,9 @@
                                 {{-- logika  --}}
                                 @if($ramApproval && $ramApproval->status == 'Approved')
                                     <span class="badge badge-approved">Disetujui</span>
+                                    <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $ramApproval->id }}">
+                                        <i class="fas fa-sticky-note"></i> See note
+                                    </button>
                                 @elseif($ramApproval && $ramApproval->status == 'Rejected')
                                     <div class="approval-action-stack">
                                         <span class="badge badge-rejected">Ditolak</span>
@@ -658,15 +688,25 @@
                                             }
                                         @endphp
                                         @if($isAE)
-                                            <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
+                                            {{-- <button class="btn btn-revise" type="button" ="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
                                                 <i class="fas fa-edit"></i> Revise
-                                            </button>
+                                            </button> --}}
+                                            <a href="{{ route('revise_upcn', ['id' => $upcn->id]) }}" class="btn btn-revise">
+                                                <i class="fas fa-edit"></i> Revise
+                                            </a> 
                                         @endif
                                     </div>
                                 @elseif($hasRAMRole && $asApproved)
-                                    <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'RAM')">
+                                    {{-- <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'RAM')">
                                         <i class="fas fa-cogs me-1"></i>Tindakan
                                     </button>
+                                     --}}
+                                     <button class="btn btn-tindakan ram-action-btn" 
+                                     type="button" 
+                                     data-upcn-id="{{ $upcn->id }}" 
+                                     data-action-type="RAM">
+                                     <i class="fas fa-cogs me-1"></i>Tindakan
+                                        </button>
                                 @else
                                     <span class="badge badge-waiting">Menunggu</span>
                                 @endif
@@ -689,6 +729,10 @@
                                 @endphp
                                 @if($msApproval && $msApproval->status == 'Approved')
                                     <span class="badge badge-approved">Disetujui</span>
+                                    <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $msApproval->id }}">
+                                        <i class="fas fa-sticky-note"></i> See note
+                                    </button>
+
                                 @elseif($msApproval && $msApproval->status == 'Rejected')
                                     <div class="approval-action-stack">
                                         <span class="badge badge-rejected">Ditolak</span>
@@ -708,13 +752,22 @@
                                             }
                                         @endphp
                                         @if($isAE)
-                                            <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
+                                            {{-- <button class="btn btn-revise" type="button" ="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
                                                 <i class="fas fa-edit"></i> Revise
-                                            </button>
+                                            </button> --}}
+                                            <a href="{{ route('revise_upcn', ['id' => $upcn->id]) }}" class="btn btn-revise">
+                                                <i class="fas fa-edit"></i> Revise
+                                            </a> 
                                         @endif
                                     </div>
                                 @elseif($hasMSRole && $ramApproved)
-                                    <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'MS')">
+                                    {{-- <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'MS')">
+                                        <i class="fas fa-cogs me-1"></i>Tindakan
+                                    </button> --}}
+                                    <button class="btn btn-tindakan ms-action-btn" 
+                                        type="button" 
+                                        data-upcn-id="{{ $upcn->id }}" 
+                                        data-action-type="MS">
                                         <i class="fas fa-cogs me-1"></i>Tindakan
                                     </button>
                                 @else
@@ -739,6 +792,9 @@
                                 @endphp
                                 @if($ssoApproval && $ssoApproval->status == 'Approved')
                                     <span class="badge badge-approved">Disetujui</span>
+                                    <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $ssoApproval->id }}">
+                                        <i class="fas fa-sticky-note"></i> See note
+                                    </button>
                                 @elseif($ssoApproval && $ssoApproval->status == 'Rejected')
                                     <div class="approval-action-stack">
                                         <span class="badge badge-rejected">Ditolak</span>
@@ -758,13 +814,22 @@
                                             }
                                         @endphp
                                         @if($isAE)
-                                            <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
+                                            {{-- <button class="btn btn-revise" type="button" ="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
                                                 <i class="fas fa-edit"></i> Revise
-                                            </button>
+                                            </button> --}}
+                                            <a href="{{ route('revise_upcn', ['id' => $upcn->id]) }}" class="btn btn-revise">
+                                                <i class="fas fa-edit"></i> Revise
+                                            </a> 
                                         @endif
                                     </div>
                                 @elseif($hasSSORole && $msApproved)
-                                    <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'SSO')">
+                                    {{-- <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'SSO')">
+                                        <i class="fas fa-cogs me-1"></i>Tindakan
+                                    </button> --}}
+                                    <button class="btn btn-tindakan sso-action-btn" 
+                                        type="button" 
+                                        data-upcn-id="{{ $upcn->id }}" 
+                                        data-action-type="SSO">
                                         <i class="fas fa-cogs me-1"></i>Tindakan
                                     </button>
                                 @else
@@ -790,19 +855,34 @@
                                 @if($hasARRole && $ssoApproved)
                                     @if($arApproval && $arApproval->status == 'Approved')
                                         <span class="badge badge-approved">Disetujui</span>
+                                        <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $arApproval->id }}">
+                                            <i class="fas fa-sticky-note"></i> See note
+                                        </button>
                                     @elseif($arApproval && $arApproval->status == 'Rejected')
                                         <span class="badge badge-rejected">Ditolak</span>
+                                        <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $arApproval->id }}">
+                                            <i class="fas fa-sticky-note"></i> See note
+                                        </button>
                                     @else
                                         <div class="d-flex flex-column gap-1">
-                                            <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'AR')">
+                                            {{-- <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'AR')">
                                                 <i class="fas fa-cogs me-1"></i>Tindakan
+                                            </button> --}}
+                                            <button class="btn btn-tindakan AR-action-btn" 
+                                            type="button" 
+                                            data-upcn-id="{{ $upcn->id }}" 
+                                            data-action-type="AR">
+                                            <i class="fas fa-cogs me-1"></i>Tindakan
                                             </button>
                                         </div>
                                     @endif
                                 @else
                                     @if($arApproval)
                                         @if($arApproval->status == 'Approved')
-                                    <span class="badge badge-approved">Disetujui</span>
+                                        <span class="badge badge-approved">Disetujui</span>
+                                        <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $arApproval->id }}">
+                                            <i class="fas fa-sticky-note"></i> See note
+                                        </button>
                                         @elseif($arApproval->status == 'Rejected')
                                             <div class="approval-action-stack">
                                                 <span class="badge badge-rejected">Ditolak</span>
@@ -822,9 +902,12 @@
                                                     }
                                                 @endphp
                                                 @if($isAE)
-                                                    <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
+                                                    {{-- <button class="btn btn-revise" type="button" ="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
                                                         <i class="fas fa-edit"></i> Revise
-                                                    </button>
+                                                    </button> --}}
+                                                    <a href="{{ route('revise_upcn', ['id' => $upcn->id]) }}" class="btn btn-revise">
+                                                        <i class="fas fa-edit"></i> Revise
+                                                    </a> 
                                                 @endif
                                             </div>
                                         @elseif($arApproval->status == 'Submitted')
@@ -855,6 +938,9 @@
                                 @endphp
                                 @if($peApproval && $peApproval->status == 'Approved')
                                     <span class="badge badge-approved">Disetujui</span>
+                                    <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $peApproval->id }}">
+                                        <i class="fas fa-sticky-note"></i> See note
+                                    </button>
                                 @elseif($peApproval && $peApproval->status == 'Rejected')
                                     <div class="approval-action-stack">
                                         <span class="badge badge-rejected">Ditolak</span>
@@ -874,14 +960,23 @@
                                             }
                                         @endphp
                                         @if($isAE)
-                                            <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
+                                            {{-- <button class="btn btn-revise" type="button" ="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
                                                 <i class="fas fa-edit"></i> Revise
-                                            </button>
+                                            </button> --}}                                            
+                                            <a href="{{ route('revise_upcn', ['id' => $upcn->id]) }}" class="btn btn-revise">
+                                                <i class="fas fa-edit"></i> Revise
+                                            </a> 
                                         @endif
                                     </div>
                                 @elseif($hasPERole && $arApproved)
-                                    <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'PE')">
+                                    {{-- <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'PE')">
                                         <i class="fas fa-cogs me-1"></i>Tindakan
+                                    </button> --}}
+                                    <button class="btn btn-tindakan PE-action-btn" 
+                                    type="button" 
+                                    data-upcn-id="{{ $upcn->id }}" 
+                                    data-action-type="PE">
+                                    <i class="fas fa-cogs me-1"></i>Tindakan
                                     </button>
                                 @else
                                     <span class="badge badge-waiting">Menunggu</span>
@@ -906,19 +1001,34 @@
                                 @if($hasSMRole && $peApproved)
                                     @if($smApproval && $smApproval->status == 'Approved')
                                         <span class="badge badge-approved">Disetujui</span>
+                                        <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $smApproval->id }}">
+                                            <i class="fas fa-sticky-note"></i> See note
+                                        </button>
                                     @elseif($smApproval && $smApproval->status == 'Rejected')
                                         <span class="badge badge-rejected">Ditolak</span>
+                                        <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $smApproval->id }}">
+                                            <i class="fas fa-sticky-note"></i> See note
+                                        </button>
                                     @else
                                         <div class="d-flex flex-column gap-1">
-                                            <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'SM')">
+                                            {{-- <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'SM')">
                                                 <i class="fas fa-cogs me-1"></i>Tindakan
+                                            </button> --}}
+                                            <button class="btn btn-tindakan SM-action-btn" 
+                                            type="button" 
+                                            data-upcn-id="{{ $upcn->id }}" 
+                                            data-action-type="SM">
+                                            <i class="fas fa-cogs me-1"></i>Tindakan
                                             </button>
                                         </div>
                                     @endif
                                 @else
                                     @if($smApproval)
                                         @if($smApproval->status == 'Approved')
-                                    <span class="badge badge-approved">Disetujui</span>
+                                        <span class="badge badge-approved">Disetujui</span>
+                                        <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $smApproval->id }}">
+                                            <i class="fas fa-sticky-note"></i> See note
+                                        </button>
                                         @elseif($smApproval->status == 'Rejected')
                                             <div class="approval-action-stack">
                                                 <span class="badge badge-rejected">Ditolak</span>
@@ -938,9 +1048,12 @@
                                                     }
                                                 @endphp
                                                 @if($isAE)
-                                                    <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
+                                                    {{-- <button class="btn btn-revise" type="button" ="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
                                                         <i class="fas fa-edit"></i> Revise
-                                                    </button>
+                                                    </button> --}}
+                                                    <a href="{{ route('revise_upcn', ['id' => $upcn->id]) }}" class="btn btn-revise">
+                                                        <i class="fas fa-edit"></i> Revise
+                                                    </a>
                                                 @endif
                                             </div>
                                         @elseif($smApproval->status == 'Submitted')
@@ -972,19 +1085,34 @@
                                 @if($hasCGMRole && $smApproved)
                                     @if($cgmApproval && $cgmApproval->status == 'Approved')
                                         <span class="badge badge-approved">Disetujui</span>
+                                        <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $cgmApproval->id }}">
+                                            <i class="fas fa-sticky-note"></i> See note
+                                        </button>
                                     @elseif($cgmApproval && $cgmApproval->status == 'Rejected')
                                         <span class="badge badge-rejected">Ditolak</span>
+                                        <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $cgmApproval->id }}">
+                                            <i class="fas fa-sticky-note"></i> See note
+                                        </button>
                                     @else
                                         <div class="d-flex flex-column gap-1">
-                                            <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'CGM')">
+                                            {{-- <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'CGM')">
                                                 <i class="fas fa-cogs me-1"></i>Tindakan
+                                            </button> --}}
+                                            <button class="btn btn-tindakan CGM-action-btn" 
+                                            type="button" 
+                                            data-upcn-id="{{ $upcn->id }}" 
+                                            data-action-type="CGM">
+                                            <i class="fas fa-cogs me-1"></i>Tindakan
                                             </button>
                                         </div>
                                     @endif
                                 @else
                                     @if($cgmApproval)
                                         @if($cgmApproval->status == 'Approved')
-                                    <span class="badge badge-approved">Disetujui</span>
+                                        <span class="badge badge-approved">Disetujui</span>
+                                        <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $cgmApproval->id }}">
+                                            <i class="fas fa-sticky-note"></i> See note
+                                        </button>
                                         @elseif($cgmApproval->status == 'Rejected')
                                             <div class="approval-action-stack">
                                                 <span class="badge badge-rejected">Ditolak</span>
@@ -1004,9 +1132,12 @@
                                                     }
                                                 @endphp
                                                 @if($isAE)
-                                                    <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
+                                                    {{-- <button class="btn btn-revise" type="button" ="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
                                                         <i class="fas fa-edit"></i> Revise
-                                                    </button>
+                                                    </button> --}}
+                                                    <a href="{{ route('revise_upcn', ['id' => $upcn->id]) }}" class="btn btn-revise">
+                                                        <i class="fas fa-edit"></i> Revise
+                                                    </a> 
                                                 @endif
                                             </div>
                                         @elseif($cgmApproval->status == 'Submitted')
@@ -1038,20 +1169,35 @@
                                 @if($hasFAMRole && $cgmApproved)
                                     @if($famApproval && $famApproval->status == 'Approved')
                                         <span class="badge badge-approved">Disetujui</span>
+                                        <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $famApproval->id }}">
+                                            <i class="fas fa-sticky-note"></i> See note
+                                        </button>
                                     @elseif($famApproval && $famApproval->status == 'Rejected')
                                         <span class="badge badge-rejected">Ditolak</span>
+                                        <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $famApproval->id }}">
+                                            <i class="fas fa-sticky-note"></i> See note
+                                        </button>
                                     @else
                                         <div class="d-flex flex-column gap-1">
-                                            <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'FAM')">
+                                            {{-- <button class="btn btn-tindakan" type="button" onclick="openActionModal('{{ $upcn->id }}', 'FAM')">
                                                 <i class="fas fa-cogs me-1"></i>Tindakan
+                                            </button> --}}
+                                            <button class="btn btn-tindakan FAM-action-btn" 
+                                            type="button" 
+                                            data-upcn-id="{{ $upcn->id }}" 
+                                            data-action-type="FAM">
+                                            <i class="fas fa-cogs me-1"></i>Tindakan
                                             </button>
                                         </div>
                                     @endif
                                 @else
                                     @if($famApproval)
                                         @if($famApproval->status == 'Approved')
-                                    <span class="badge badge-approved">Disetujui</span>
-                                        @elseif($famApproval->status == 'Rejected')
+                                            <span class="badge badge-approved">Disetujui</span>
+                                            <button style="margin-top: 10px;" class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $famApproval->id }}">
+                                                <i class="fas fa-sticky-note"></i> See note
+                                            </button>
+                                        @elseif($famApproval->status == 'Rejected') 
                                             <div class="approval-action-stack">
                                                 <span class="badge badge-rejected">Ditolak</span>
                                                 @if($famApproval && $famApproval->note)
@@ -1070,9 +1216,12 @@
                                                     }
                                                 @endphp
                                                 @if($isAE)
-                                                    <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
+                                                    {{-- <button class="btn btn-revise" type="button" ="window.location.href='{{ route('revise_upcn', ['id' => $upcn->id]) }}'">
                                                         <i class="fas fa-edit"></i> Revise
-                                                    </button>
+                                                    </button> --}}
+                                                    <a href="{{ route('revise_upcn', ['id' => $upcn->id]) }}" class="btn btn-revise">
+                                                        <i class="fas fa-edit"></i> Revise
+                                                    </a> 
                                                 @endif
                                             </div>
                                         @elseif($famApproval->status == 'Submitted')
@@ -1190,12 +1339,19 @@
           </div>
         </div>
         <div class="d-flex justify-content-center align-items-center" style="padding-right: 10px; padding-bottom: 20px; padding-left: 10px; gap: 10%;">
-          <button type="button" class="btn btn-success" style="width: 35%;" onclick="submitActionApproval('approve')">
+          {{-- <button type="button" class="btn btn-success" style="width: 35%;" onclick="submitActionApproval('approve')">
             <i class="fas fa-check me-1"></i>Approve
           </button>
           <button type="button" class="btn btn-danger" style="width: 35%;" onclick="submitActionApproval('reject')">
             <i class="fas fa-times me-1"></i>Reject
-          </button>
+          </button> --}}
+            <button type="button" class="btn btn-success action-approval" data-action="approve" style="width: 35%;"> 
+                <i class="fas fa-check me-1"></i>Approve
+            </button>
+
+            <button type="button" class="btn btn-danger action-approval" data-action="reject" style="width: 35%;"> 
+                <i class="fas fa-times me-1"></i>Reject
+            </button>
         </div>
       </form>
     </div>
@@ -1203,7 +1359,7 @@
 </div>
 
 <!-- Modal Warning untuk Note kosong saat Reject -->
-<div class="modal fade" id="noteWarningModal" tabindex="-1" aria-labelledby="noteWarningModalLabel" aria-hidden="true">
+<div class="modal fade " id="noteWarningModal" tabindex="-1" aria-labelledby="noteWarningModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
@@ -1366,5 +1522,111 @@ document.addEventListener('DOMContentLoaded', function() {
       };
     })();
     ripple.init();
+
+    // tindakan AS
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.as-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-upcn-id');
+            const action = this.getAttribute('data-action-type');
+            openActionModal(id, action);
+        });
+    });
+    });
+
+    // tindakan RAM
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.ram-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-upcn-id');
+            const action = this.getAttribute('data-action-type');
+            openActionModal(id, action);
+        });
+    });
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.ms-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-upcn-id');
+            const action = this.getAttribute('data-action-type');
+            openActionModal(id, action);
+        });
+    });
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.sso-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-upcn-id');
+            const action = this.getAttribute('data-action-type');
+            openActionModal(id, action);
+        });
+    });
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.AR-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-upcn-id');
+            const action = this.getAttribute('data-action-type');
+            openActionModal(id, action);
+        });
+    });
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.PE-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-upcn-id');
+            const action = this.getAttribute('data-action-type');
+            openActionModal(id, action);
+        });
+    });
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.SM-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-upcn-id');
+            const action = this.getAttribute('data-action-type');
+            openActionModal(id, action);
+        });
+    });
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.CGM-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-upcn-id');
+            const action = this.getAttribute('data-action-type');
+            openActionModal(id, action);
+        });
+    });
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.FAM-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-upcn-id');
+            const action = this.getAttribute('data-action-type');
+            openActionModal(id, action);
+        });
+    });
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const btn = document.getElementById("generatePdfBtn");
+        btn.addEventListener("click", function (event) {
+            event.stopPropagation(); // sama persis fungsinya
+        });
+    });
+    document.addEventListener("DOMContentLoaded", function () {
+        // pilih semua tombol dengan class "action-approval"
+        const buttons = document.querySelectorAll(".action-approval");
+
+        buttons.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                const action = btn.getAttribute("data-action");
+                submitActionApproval(action); // panggil fungsi sama seperti onclick
+            });
+        });
+    });
+        
 </script>
 @endpush 

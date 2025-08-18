@@ -261,9 +261,9 @@
 </style>
 <div class="container detail-upcn-container">
     <div class="d-flex align-items-center mb-2">
-        <a href="{{ route('monitor_ucn') }}" class="btn btn-secondary btn-sm" style="border-radius: 20px; padding: 4px 16px;">
+        <a href="{{ url()->previous() }}" class="btn btn-secondary btn-sm" style="border-radius: 20px; padding: 4px 16px;">
             <i class="fas fa-arrow-left me-2"></i> Kembali
-        </a>
+        </a>        
     </div>
 
     @php
@@ -295,13 +295,23 @@
           <div class="ripplestyle-card-title" style="font-size: 1.3rem; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 0;">
             Approval Selesai</div>
         </div>
-        <div class="ripplestyle-success-icon" style="z-index: 100;">
+        {{-- <div class="ripplestyle-success-icon" style="z-index: 100;">
             <a href="{{ route('print_ucn', ['id' => $ucn->id]) }}" target="_blank"
                onclick="event.stopPropagation();"
                style="background: #fff; color: #00a085; border: none; border-radius: 15px; padding: 7px 20px; font-size: 1.2rem; font-weight: bolder; box-shadow: 0 2px 8px rgba(0,0,0,0.06); cursor: pointer; transition: box-shadow 0.2s; text-decoration: none; display: inline-block;">
                 Generate PDF
             </a>
+        </div> --}}
+        <div class="ripplestyle-success-icon" style="z-index: 100; pointer-events: auto;">
+            <a href="{{ route('print_ucn', ['id' => $ucn->id]) }}" target="_blank"
+               style="background: #fff; color: #00a085; border: none; border-radius: 15px;
+                      padding: 7px 20px; font-size: 1.2rem; font-weight: bolder;
+                      box-shadow: 0 2px 8px rgba(0,0,0,0.06); cursor: pointer;
+                      transition: box-shadow 0.2s; text-decoration: none; display: inline-block;">
+                Generate PDF
+            </a>
         </div>
+        
         <svg class="ripplestyle-ripple-obj">
           <use width="2" height="2" xlink:href="#circle-ripple" class="js-ripple" />
         </svg>
@@ -436,10 +446,17 @@
                     @endphp
                     @if($ucn_approvals->count() > 0)
                         <tr>
-                            <td style="text-align: center; background-color: #fff; font-weight: bold;">
+                            {{-- <td style="text-align: center; background-color: #fff; font-weight: bold;">
                                 <i class="fas fa-calendar-alt me-2"></i>Dibuat pada:<br>
                                 <span style="color: #495057;">{{ $ucn->created_at ? $ucn->created_at->format('d M Y') : '1 Juni 2025' }}</span>
+                                </td> --}}
+                            <td style="text-align: center; background-color: #fff; font-weight: bold;">
+                                <i class="fas fa-calendar-alt me-2"></i>Dibuat pada:<br>
+                                <span style="color: #495057;">
+                                    {{ $ucn->created_at ? \Carbon\Carbon::parse($ucn->created_at)->format('d M Y') : '1 Juni 2025' }}
+                                </span>
                             </td>
+                            
                             
                             {{-- td AS AS AS AS --}}
                             <td  style="text-align: center; font-weight: bold; background-color: #fff;">
@@ -482,18 +499,29 @@
                                         </button>
                                     @endif
                                     @if($isAE)
-                                        <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
+                                        {{-- <button class="btn btn-revise" type="button" onclick="window.location.href='{{ 
+                                             route('revise_ucn', ['id' => $ucn->id]) }}'">
                                             <i class="fas fa-edit"></i> Revise
-                                        </button>
+                                        </button> --}}
+                                        <a href="{{ route('revise_ucn', ['id' => $ucn->id]) }}" class="btn btn-revise">
+                                            <i class="fas fa-edit"></i> Revise
+                                        </a>                                        
                                     @endif
                                 </div>
                                 </div>
                                     {{-- BUTTON REVISE --}}
                                     {{-- BUTTON REVISE --}}
-                                    {{-- BUTTON REVISE --}}                                    {{-- BUTTON REVISE --}}
+                                    {{-- BUTTON REVISE --}}                                    
+                                    {{-- BUTTON REVISE --}}
 
                                     @elseif($hasASRole)
-                                    <button class="btn btn-tindakan" type="button" onclick="openActionModalUCN('{{ $ucn->id }}', 'AS')">
+                                    {{-- <button class="btn btn-tindakan" type="button" onclick="openActionModalUCN('{{ $ucn->id }}', 'AS')">
+                                        <i class="fas fa-cogs me-1"></i>Tindakan
+                                    </button> --}}
+                                    <button class="btn btn-tindakan as-action-btn" 
+                                            type="button" 
+                                            data-ucn-id="{{ $ucn->id }}" 
+                                            data-action-type="AS">
                                         <i class="fas fa-cogs me-1"></i>Tindakan
                                     </button>
                                 @else
@@ -528,7 +556,7 @@
                                         <span class="badge badge-approved">Disetujui</span>
                                         @if($asApproval->note)
                                           <button class="btn btn-note" type="button" data-bs-toggle="modal" 
-                                          data-bs-target="#noteModal-{{ $asApproval->id }}">
+                                          data-bs-target="#noteModal-{{ $ramApproval->id }}">
                                               <i class="fas fa-sticky-note"></i> See note
                                           </button>
                                         @endif
@@ -540,18 +568,29 @@
                                             <span class="badge badge-rejected">Ditolak</span>
                                             @if($ramApproval && $ramApproval->note)
                                                 <button class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $ramApproval->id }}">
-                                                    <i class="fas fa-sticky-note"></i> See note
+                                                    <i class="fas fa-sticky-note"></i> See note woik
                                                 </button>
                                             @endif
                                             @if($isAE)
-                                                <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
+                                                {{-- <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
+                                                    <i class="fas fa-edit"></i> Revise
+                                                </button> --}}
+                                                <button class="btn btn-revise revise-td-ram" 
+                                                        type="button" 
+                                                        data-url="{{ route('revise_ucn', ['id' => $ucn->id]) }}">
                                                     <i class="fas fa-edit"></i> Revise
                                                 </button>
                                             @endif
                                         </div>
                                     @else
-                                        <button class="btn btn-tindakan" type="button" onclick="openActionModalUCN('{{ $ucn->id }}', 'RAM')">
+                                        {{-- <button class="btn btn-tindakan" type="button" onclick="openActionModalUCN('{{ $ucn->id }}', 'RAM')">
                                             <i class="fas fa-cogs me-1"></i>Tindakan
+                                        </button> --}}
+                                        <button class="btn btn-tindakan ram-action-btn" 
+                                          type="button" 
+                                          data-ucn-id="{{ $ucn->id }}" 
+                                          data-action-type="RAM">
+                                          <i class="fas fa-cogs me-1"></i>Tindakan
                                         </button>
                                     @endif
                                 @else
@@ -577,8 +616,13 @@
                                                 </button>
                                             @endif
                                             @if($isAE)
-                                                <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
+                                                {{-- <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
                                                     <i class="fas fa-edit"></i> Revise
+                                                </button> --}}
+                                                <button class="btn btn-revise revise-td-ram" 
+                                                type="button" 
+                                                data-url="{{ route('revise_ucn', ['id' => $ucn->id]) }}">
+                                                <i class="fas fa-edit"></i> Revise
                                                 </button>
                                             @endif
                                         </div>
@@ -629,14 +673,25 @@
                                             </button>
                                         @endif
                                         @if($isAE)
-                                            <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
+                                            {{-- <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
                                                 <i class="fas fa-edit"></i> Revise
+                                            </button> --}}
+                                            <button class="btn btn-revise revise-td-ram" 
+                                            type="button" 
+                                            data-url="{{ route('revise_ucn', ['id' => $ucn->id]) }}">
+                                            <i class="fas fa-edit"></i> Revise
                                             </button>
                                         @endif
                                     </div>
                                     @else
-                                        <button class="btn btn-tindakan" type="button" onclick="openActionModalUCN('{{ $ucn->id }}', 'PE')">
+                                        {{-- <button class="btn btn-tindakan" type="button" onclick="openActionModalUCN('{{ $ucn->id }}', 'PE')">
                                             <i class="fas fa-cogs me-1"></i>Tindakan
+                                        </button> --}}
+                                        <button class="btn btn-tindakan pe-action-btn" 
+                                          type="button" 
+                                          data-ucn-id="{{ $ucn->id }}" 
+                                          data-action-type="PE">
+                                          <i class="fas fa-cogs me-1"></i>Tindakan
                                         </button>
                                     @endif
                                 @else
@@ -658,9 +713,14 @@
                                                 </button>
                                             @endif
                                             @if($isAE)
-                                            <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
+                                            {{-- <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
                                                 <i class="fas fa-edit"></i> Revise
-                                            </button>
+                                            </button> --}}
+                                              <button class="btn btn-revise revise-td-ram" 
+                                              type="button" 
+                                              data-url="{{ route('revise_ucn', ['id' => $ucn->id]) }}">
+                                              <i class="fas fa-edit"></i> Revise
+                                              </button>
                                             @endif
                                         </div>
                                         @elseif($peApproval->status == 'Submitted')
@@ -704,14 +764,25 @@
                                             </button>
                                         @endif
                                         @if($isAE)
-                                            <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
+                                            {{-- <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
                                                 <i class="fas fa-edit"></i> Revise
+                                            </button> --}}
+                                            <button class="btn btn-revise revise-td-ram" 
+                                            type="button" 
+                                            data-url="{{ route('revise_ucn', ['id' => $ucn->id]) }}">
+                                            <i class="fas fa-edit"></i> Revise
                                             </button>
                                         @endif
                                     </div>
                                     @else
-                                        <button class="btn btn-tindakan" type="button" onclick="openActionModalUCN('{{ $ucn->id }}', 'SM')">
+                                        {{-- <button class="btn btn-tindakan" type="button" onclick="openActionModalUCN('{{ $ucn->id }}', 'SM')">
                                             <i class="fas fa-cogs me-1"></i>Tindakan
+                                        </button> --}}
+                                        <button class="btn btn-tindakan sm-action-btn" 
+                                          type="button" 
+                                          data-ucn-id="{{ $ucn->id }}" 
+                                          data-action-type="SM">
+                                          <i class="fas fa-cogs me-1"></i>Tindakan
                                         </button>
                                     @endif
                                 @else
@@ -736,7 +807,12 @@
                                                 </button>
                                             @endif
                                             @if($isAE)
-                                                <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
+                                                {{-- <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
+                                                    <i class="fas fa-edit"></i> Revise
+                                                </button> --}}
+                                                <button class="btn btn-revise revise-td-ram" 
+                                                    type="button" 
+                                                    data-url="{{ route('revise_ucn', ['id' => $ucn->id]) }}">
                                                     <i class="fas fa-edit"></i> Revise
                                                 </button>
                                             @endif
@@ -773,6 +849,9 @@
                                 @if($hasCGMRole && $smApproved)
                                     @if($cgmApproval && $cgmApproval->status == 'Approved')
                                         <span class="badge badge-approved">Disetujui</span>
+                                        <button class="btn btn-note" type="button" data-bs-toggle="modal" data-bs-target="#noteModal-{{ $cgmApproval->id }}">
+                                            <i class="fas fa-sticky-note"></i> See note
+                                        </button>
                                     @elseif($cgmApproval && $cgmApproval->status == 'Rejected')
                                     <div class="approval-action-stack">
                                         <span class="badge badge-rejected">Ditolak</span>
@@ -782,15 +861,27 @@
                                             </button>
                                         @endif
                                         @if($isAE)
-                                            <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
+                                            {{-- <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
                                                 <i class="fas fa-edit"></i> Revise
+                                            </button> --}}
+                                            <button class="btn btn-revise revise-td-ram" 
+                                            type="button" 
+                                            data-url="{{ route('revise_ucn', ['id' => $ucn->id]) }}">
+                                            <i class="fas fa-edit"></i> Revise
                                             </button>
                                         @endif
                                     </div>
                                     @else
-                                        <button class="btn btn-tindakan" type="button" onclick="openActionModalUCN('{{ $ucn->id }}', 'CGM')">
+                                        {{-- <button class="btn btn-tindakan" type="button" onclick="openActionModalUCN('{{ $ucn->id }}', 'CGM')">
                                             <i class="fas fa-cogs me-1"></i>Tindakan
-                                        </button>
+                                        </button> --}}
+                                        <button class="btn btn-tindakan cgm-action-btn" 
+                                        type="button" 
+                                        data-ucn-id="{{ $ucn->id }}" 
+                                        data-action-type="CGM">
+                                        <i class="fas fa-cogs me-1"></i>Tindakan
+                                      </button>
+                                        {{-- woik --}}
                                     @endif
                                 @else
                                     {{-- Badge status untuk user tanpa role CGM atau SM belum approved --}}
@@ -814,8 +905,13 @@
                                                     </button>
                                                 @endif
                                                 @if($isAE)
-                                                    <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
+                                                    {{-- <button class="btn btn-revise" type="button" onclick="window.location.href='{{ route('revise_ucn', ['id' => $ucn->id]) }}'">
                                                         <i class="fas fa-edit"></i> Revise
+                                                    </button> --}}
+                                                    <button class="btn btn-revise revise-td-ram" 
+                                                    type="button" 
+                                                    data-url="{{ route('revise_ucn', ['id' => $ucn->id]) }}">
+                                                    <i class="fas fa-edit"></i> Revise
                                                     </button>
                                                 @endif
                                             </div>
@@ -896,10 +992,16 @@
           </div>
         </div>
         <div class="d-flex justify-content-center align-items-center" style="padding-right: 10px; padding-bottom: 20px; padding-left: 10px; gap: 10%;">
-          <button type="button" class="btn btn-success" style="width: 35%;" onclick="submitActionApprovalUCN('approve')">
+          {{-- <button type="button" class="btn btn-success" style="width: 35%;" onclick="submitActionApprovalUCN('approve')">
             <i class="fas fa-check me-1"></i>Approve
           </button>
           <button type="button" class="btn btn-danger" style="width: 35%;" onclick="submitActionApprovalUCN('reject')">
+            <i class="fas fa-times me-1"></i>Reject
+          </button> --}}
+          <button type="button" id="btnApprove approve-btn" class="btn btn-success" style="width: 35%;"> 
+            <i class="fas fa-check me-1"></i>Approve
+          </button>
+          <button type="button" id="btnReject reject-btn" class="btn btn-danger" style="width: 35%;"> 
             <i class="fas fa-times me-1"></i>Reject
           </button>
         </div>
@@ -1090,6 +1192,85 @@ document.addEventListener('DOMContentLoaded', function() {
       };
     })();
     ripple.init();
+
+    // tindakan AS
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.as-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-ucn-id');
+            const action = this.getAttribute('data-action-type');
+            openActionModalUCN(id, action);
+        });
+    });
+    });
+
+    // tindakan   PE
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.ram-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-ucn-id');
+            const action = this.getAttribute('data-action-type');
+            openActionModalUCN(id, action);
+        });
+    });
+    });
+
+    // tindakan SM
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.sm-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-ucn-id');
+            const action = this.getAttribute('data-action-type');
+            openActionModalUCN(id, action);
+        });
+    });
+    });
+
+    // tindakan PE
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.pe-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-ucn-id');
+            const action = this.getAttribute('data-action-type');
+            openActionModalUCN(id, action);
+        });
+    });
+    });
+
+
+    // tindakan CGM
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.cgm-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-ucn-id');
+            const action = this.getAttribute('data-action-type');
+            openActionModalUCN(id, action);
+        });
+    });
+    });
+
+    // button revise di td RAM
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.revise-td-ram').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const url = this.getAttribute('data-url');
+            window.location.href = url;
+        });
+    });
+   });
+
+
+
+   document.getElementById('approve-btn').addEventListener('click', function() {
+              submitActionApprovalUCN('approve');
+            });
+          
+   document.getElementById('reject-btn').addEventListener('click', function() {
+              submitActionApprovalUCN('reject');
+            });
+
+
+
 </script>
 @endpush 
 

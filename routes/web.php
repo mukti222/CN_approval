@@ -59,12 +59,11 @@ Route::prefix('cn')->middleware(['auth'])->group(function () {
     Route::get('/tracking-ucn-approval/{id}', [CN_PageController::class, 'detail_track_ucn_approval'])->name('tracking_ucn_approval');
     Route::get('/tracking-upcn-approval/{id}', [CN_PageController::class, 'detail_track_upcn_approval'])->name('tracking_upcn_approval');
     // =========================================== Tracking Approval UCN ===========================================
-
 });
 
-Route::get('/budget-rayon-form', [BudgetRayonController::class, 'budgetrayon_form'])->name('budgetrayon_form');
-Route::post('/budgetrayon/update', [BudgetRayonController::class, 'updateBudgetRayon'])->name('budgetrayon.update');
-Route::post('/budgetrayon/save', [BudgetRayonController::class, 'saveBudgetRayon'])->name('budgetrayon.save');
+// Route::get('/budget-rayon-form', [BudgetRayonController::class, 'budgetrayon_form'])->name('budgetrayon_form');
+// Route::post('/budgetrayon/update', [BudgetRayonController::class, 'updateBudgetRayon'])->name('budgetrayon.update');
+// Route::post('/budgetrayon/save', [BudgetRayonController::class, 'saveBudgetRayon'])->name('budgetrayon.save');
 
 
 Route::post('/force-logout', function () {

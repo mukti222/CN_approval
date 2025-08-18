@@ -54,12 +54,13 @@
                 @if($errors->any())
                     <div class="alert alert-danger alert-dismissible fade show" role="alert">
                         <i class="fas fa-exclamation-triangle me-2"></i>
-                        <strong>バリデーションエラー/ばりでーしょんえらー (Validation Error):</strong>
-                        <ul class="mb-0 mt-2">
+                        <strong>(Validation Error):</strong>
+                        {{-- <ul class="mb-0 mt-2">
                             @foreach($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
-                        </ul>
+                        </ul> --}}
+                        Data tidak berhasil diinput
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 @endif
@@ -457,26 +458,7 @@
     </div>
 
 
-    {{-- Auto-hide alert messages / アラートメッセージの自動非表示 --}}
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Auto-hide success and error alerts after 5 seconds
-            const alerts = document.querySelectorAll('.alert');
-            alerts.forEach(function(alert) {
-                setTimeout(function() {
-                    if (alert && alert.parentNode) {
-                        alert.style.transition = 'opacity 0.5s ease-out';
-                        alert.style.opacity = '0';
-                        setTimeout(function() {
-                            if (alert.parentNode) {
-                                alert.parentNode.removeChild(alert);
-                            }
-                        }, 500);
-                    }
-                }, 5000); // 5 seconds
-            });
-        });
-    </script>
+
 
     {{-- <script nonce="test">
         $('#billto').on('change', function () {
@@ -513,6 +495,72 @@
 
 {{-- menambah row --}}
     <script>
+        //============ {{-- date picker logic month --}}
+           document.addEventListener('DOMContentLoaded', function () {
+               const monthInputs = document.querySelectorAll('.clickable-month');
+       
+               monthInputs.forEach(function (input) {
+                   input.addEventListener('click', function () {
+                       this.showPicker(); // Menampilkan date picker
+                   });
+               });
+           });
+        //============ {{-- date picker logic month --}}
+
+        // ===========================================update row number===========================================
+                function updateRowNumbers() {
+                // Ambil semua row input (exclude total-row dan add-input-btn)
+                const rows = document.querySelectorAll('tbody tr');
+                let number = 1;
+                rows.forEach(row => {
+                    // Cek jika row ini adalah row input (ada tombol hapus)
+                    if (row.querySelector('.delete-row-btn')) {
+                        const noCell = row.querySelector('th[scope="row"]');
+                        if (noCell) {
+                            noCell.textContent = number;
+                            number++;
+                        }
+                    }
+                });
+            }
+            document.addEventListener('click', function(e) {
+                if (e.target && e.target.classList.contains('delete-row-btn')) {
+                    // Hapus baris (tr) tempat tombol ini berada
+                    const row = e.target.closest('tr');
+                    if(row) row.remove();
+                    updateRowNumbers(); // update nomor urut setelah hapus
+                }
+            });
+            // Panggil updateRowNumbers juga setelah menambah row
+            const addRowButton = document.getElementById('addRowButton');
+            if (addRowButton) {
+                addRowButton.addEventListener('click', function () {
+                    setTimeout(() => {
+                        updateRowNumbers();
+                    }, 20);
+                });
+            }
+        // ===========================================update row number===========================================
+
+        // {{-- Auto-hide alert messages / アラートメッセージの自動非表示 --}}
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-hide success and error alerts after 5 seconds
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                setTimeout(function() {
+                    if (alert && alert.parentNode) {
+                        alert.style.transition = 'opacity 0.5s ease-out';
+                        alert.style.opacity = '0';
+                        setTimeout(function() {
+                            if (alert.parentNode) {
+                                alert.parentNode.removeChild(alert);
+                            }
+                        }, 500);
+                    }
+                }, 5000); // 5 seconds
+            });
+        });
+        
         document.getElementById('addRowButton').addEventListener('click', function () {
             // Ambil tbody
             const tbody = document.querySelector('tbody');
@@ -598,123 +646,69 @@
                 }
             }, 10);
         });
-    </script>
-
-
-{{-- update row number --}}
-    <script>
-        // ===========================================update row number===========================================
-            function updateRowNumbers() {
-                // Ambil semua row input (exclude total-row dan add-input-btn)
-                const rows = document.querySelectorAll('tbody tr');
-                let number = 1;
-                rows.forEach(row => {
-                    // Cek jika row ini adalah row input (ada tombol hapus)
-                    if (row.querySelector('.delete-row-btn')) {
-                        const noCell = row.querySelector('th[scope="row"]');
-                        if (noCell) {
-                            noCell.textContent = number;
-                            number++;
-                        }
-                    }
-                });
-            }
-            document.addEventListener('click', function(e) {
-                if (e.target && e.target.classList.contains('delete-row-btn')) {
-                    // Hapus baris (tr) tempat tombol ini berada
-                    const row = e.target.closest('tr');
-                    if(row) row.remove();
-                    updateRowNumbers(); // update nomor urut setelah hapus
+        function calculateTotals() {
+            let totalSales = 0;
+            let totalCnUnit = 0;
+            let totalTotalCn = 0;
+            document.querySelectorAll('input[name^="total_sales_"]').forEach(input => {
+                let val = parseFloat(input.value.replace(/,/g, ''));
+                if (!isNaN(val)) totalSales += val;
+            });
+            document.querySelectorAll('input[name^="cn_unit_"]').forEach(input => {
+                let val = parseFloat(input.value.replace(/,/g, ''));
+                if (!isNaN(val)) totalCnUnit += val;
+            });
+            document.querySelectorAll('input[name^="total_cn_"]').forEach(input => {
+                let val = parseFloat(input.value.replace(/,/g, ''));
+                if (!isNaN(val)) totalTotalCn += val;
+            });
+            document.getElementById('total-total_sales').textContent = totalSales.toLocaleString('id-ID');
+            document.getElementById('total-cn_unit').textContent = totalCnUnit.toLocaleString('id-ID');
+            document.getElementById('total-total_cn').textContent = totalTotalCn.toLocaleString('id-ID');
+        }
+        function updateDeleteRowButtons() {
+            const rows = document.querySelectorAll('tbody tr');
+            const deleteButtons = document.querySelectorAll('.delete-row-btn');
+            let rowCount = 0;
+            rows.forEach(row => {
+                if (row.querySelector('.delete-row-btn')) rowCount++;
+            });
+            deleteButtons.forEach(btn => {
+                btn.disabled = rowCount <= 1;
+            });
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateTotals();
+            updateDeleteRowButtons();
+            document.querySelector('tbody').addEventListener('input', function(e) {
+                if (e.target && (e.target.name.startsWith('total_sales_') || e.target.name.startsWith('cn_unit_') || e.target.name.startsWith('total_cn_'))) {
+                    calculateTotals();
                 }
             });
-            // Panggil updateRowNumbers juga setelah menambah row
+            document.querySelector('tbody').addEventListener('click', function(e) {
+                if (e.target && e.target.classList.contains('delete-row-btn')) {
+                    setTimeout(() => {
+                        calculateTotals();
+                        updateDeleteRowButtons();
+                    }, 50);
+                }
+            });
             const addRowButton = document.getElementById('addRowButton');
             if (addRowButton) {
                 addRowButton.addEventListener('click', function () {
                     setTimeout(() => {
-                        updateRowNumbers();
-                    }, 20);
+                        calculateTotals();
+                        updateDeleteRowButtons();
+                    }, 100);
                 });
             }
-        // ===========================================update row number===========================================
+        });
     </script>
 
 
 
-
-{{-- date picker logic month --}}
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const monthInputs = document.querySelectorAll('.clickable-month');
-
-        monthInputs.forEach(function (input) {
-            input.addEventListener('click', function () {
-                this.showPicker(); // Menampilkan date picker
-            });
-        });
-    });
-</script>
-
-<script>
-    function calculateTotals() {
-        let totalSales = 0;
-        let totalCnUnit = 0;
-        let totalTotalCn = 0;
-        document.querySelectorAll('input[name^="total_sales_"]').forEach(input => {
-            let val = parseFloat(input.value.replace(/,/g, ''));
-            if (!isNaN(val)) totalSales += val;
-        });
-        document.querySelectorAll('input[name^="cn_unit_"]').forEach(input => {
-            let val = parseFloat(input.value.replace(/,/g, ''));
-            if (!isNaN(val)) totalCnUnit += val;
-        });
-        document.querySelectorAll('input[name^="total_cn_"]').forEach(input => {
-            let val = parseFloat(input.value.replace(/,/g, ''));
-            if (!isNaN(val)) totalTotalCn += val;
-        });
-        document.getElementById('total-total_sales').textContent = totalSales.toLocaleString('id-ID');
-        document.getElementById('total-cn_unit').textContent = totalCnUnit.toLocaleString('id-ID');
-        document.getElementById('total-total_cn').textContent = totalTotalCn.toLocaleString('id-ID');
-    }
-    function updateDeleteRowButtons() {
-        const rows = document.querySelectorAll('tbody tr');
-        const deleteButtons = document.querySelectorAll('.delete-row-btn');
-        let rowCount = 0;
-        rows.forEach(row => {
-            if (row.querySelector('.delete-row-btn')) rowCount++;
-        });
-        deleteButtons.forEach(btn => {
-            btn.disabled = rowCount <= 1;
-        });
-    }
-    document.addEventListener('DOMContentLoaded', function() {
-        calculateTotals();
-        updateDeleteRowButtons();
-        document.querySelector('tbody').addEventListener('input', function(e) {
-            if (e.target && (e.target.name.startsWith('total_sales_') || e.target.name.startsWith('cn_unit_') || e.target.name.startsWith('total_cn_'))) {
-                calculateTotals();
-            }
-        });
-        document.querySelector('tbody').addEventListener('click', function(e) {
-            if (e.target && e.target.classList.contains('delete-row-btn')) {
-                setTimeout(() => {
-                    calculateTotals();
-                    updateDeleteRowButtons();
-                }, 50);
-            }
-        });
-        const addRowButton = document.getElementById('addRowButton');
-        if (addRowButton) {
-            addRowButton.addEventListener('click', function () {
-                setTimeout(() => {
-                    calculateTotals();
-                    updateDeleteRowButtons();
-                }, 100);
-            });
-        }
-    });
-</script>
 @endsection
 
   
-   
+
+

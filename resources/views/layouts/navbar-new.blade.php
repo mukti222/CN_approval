@@ -78,11 +78,7 @@
                 <span class="" style="margin-left: 8px;">
                     <span class="op-7">Hi,</span>
                     <span class="fw-bold">
-                      @if(auth()->user()->role === 'writer')
-                        You are logged in as 
-                      @else
-                        You are logged in as 
-                      @endif
+                        You are logged in as ...... 
                     </span>
                 </span>
               </a>
@@ -115,3 +111,4 @@
         </ul>
     </div>
 </nav>
+
