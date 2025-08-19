@@ -33,15 +33,15 @@ Sistem Aplikasi Credit Note (CN) adalah aplikasi web berbasis Laravel yang menge
 ## 👥 Sistem Role & Hierarki Approval
 
 ### Role yang Tersedia
-1. **AE (Account Executive)** - Pembuat dokumen UCN/UPCN
-2. **AS (Area Sales)** - Approver level 1
-3. **RAM (Regional Account Manager)** - Approver level 2
-4. **PE (Product Executive)** - Approver level 3
-5. **SM (Sales Manager)** - Approver level 4
-6. **CGM (Commercial General Manager)** - Final Approver UCN
-7. **MS (Marketing Supervisor)** - Approver UPCN
-8. **SSO (Senior Sales Officer)** - Approver UPCN
-9. **AR (Account Receivable)** - Approver UPCN
+1. **AE (Account Executive)** -              Pembuat dokumen UCN/UPCN
+2. **AS (Area Sales)** -                     Approver
+3. **RAM (Regional Account Manager)** -      Approver
+4. **PE (Product Executive)** -              Approver
+5. **SM (Sales Manager)** -                  Approver
+6. **CGM (Commercial General Manager)**      Final Approver UCN
+7. **MS (Marketing Supervisor)** -           Approver
+8. **SSO (Senior Sales Officer)** -          Approver
+9. **AR (Account Receivable)** -             Approver
 10. **FAM (Finance & Accounting Manager)** - Final Approver UPCN
 
 ### Hierarki urutan Approval
