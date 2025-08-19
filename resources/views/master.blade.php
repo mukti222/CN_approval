@@ -166,7 +166,8 @@
       }
     </script>
     
-    @include('layouts.right-sidebar')
+    {{-- @include('layouts.right-sidebar') --}}
+    @include('cn.sidebar')
   </body>
 </html>
 

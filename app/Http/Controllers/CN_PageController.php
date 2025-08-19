@@ -1029,202 +1029,204 @@ public function detail_track_upcn_approval($id){
 // ====
 // ====
 // ====
-public function Dasbboard(){
-    // ==================== USER ========================
-    $currentUser = Auth::user();
-    $current_role = null;
-    $currentUPCNRole = null;
-
-    if ($currentUser) {
-        $current_role_arr = DB::table('upcn_role_user')
-            ->join('upcn_roles', 'upcn_role_user.upcn_role_id', '=', 'upcn_roles.id')
-            ->where('upcn_role_user.user_id', $currentUser->id)
-            ->pluck('upcn_roles.role')
-            ->toArray();
-        $current_role = $current_role_arr[0] ?? null;
-        $currentUPCNRole = $current_role;
-    }
-
-    // ==================== UCN ========================
-    $role_order = ['AE', 'AS', 'RAM', 'PE', 'SM', 'CGM'];
-    $pending_approvals = DB::table('ucn_approval')
-        ->where('role', $current_role)
-        ->where('status', 'Pending')
-        ->get();
-
-    $UCN_counter_pending_by_current_role = 0;
-    $UCNpendingbyROLE = [];
-
-    foreach ($pending_approvals as $approval) {
-        $current_index = array_search($current_role, $role_order);
-        if ($current_index === false || $current_index === 0) continue;
-
-        $prev_role = $role_order[$current_index - 1];
-        $prev_approval = DB::table('ucn_approval')
-            ->where('ucn_id', $approval->ucn_id)
-            ->where('role', $prev_role)
-            ->orderBy('id', 'desc')
-            ->first();
-
-        if ($prev_approval && !in_array($prev_approval->status, ['Pending', 'Rejected'])) {
-            $UCN_counter_pending_by_current_role++;
-
-            $form_ucn = DB::table('form_ucn')
-                ->select('id', 'no', 'tanggal_pengajuan', 'nama_pelanggan', 'penerima_nama')
-                ->where('id', $approval->ucn_id)
-                ->first();
-            if ($form_ucn) $UCNpendingbyROLE[] = $form_ucn;
+// ======================== (Halaman Dashboard) ================================================
+    public function Dashboard(){
+        // ==================== USER ========================
+        $currentUser = Auth::user();
+        $current_role = null;
+        $currentUPCNRole = null;
+    
+        if ($currentUser) {
+            $current_role_arr = DB::table('upcn_role_user')
+                ->join('upcn_roles', 'upcn_role_user.upcn_role_id', '=', 'upcn_roles.id')
+                ->where('upcn_role_user.user_id', $currentUser->id)
+                ->pluck('upcn_roles.role')
+                ->toArray();
+            $current_role = $current_role_arr[0] ?? null;
+            $currentUPCNRole = $current_role;
         }
-    }
-
-    // ==================== UPCN ========================
-    $upcn_role_order = ['AE','AS', 'RAM', 'MS', 'SSO','AR','PE', 'SM', 'CGM', 'FAM'];
-
-    $pending_upcn_approvals = DB::table('upcn_approval')
-        ->where('role', $currentUPCNRole)
-        ->where('status', 'Pending')
-        ->get();
-
-    $UPCN_counter_pending_by_current_role = 0;
-    $UPCNpendingbyROLE = [];
-
-    foreach ($pending_upcn_approvals as $approval) {
-        $current_index = array_search($currentUPCNRole, $upcn_role_order);
-        if ($current_index === false || $current_index === 0) continue;
-
-        $prev_role = $upcn_role_order[$current_index - 1];
-        $prev_approval = DB::table('upcn_approval')
-            ->where('upcn_id', $approval->upcn_id)
-            ->where('role', $prev_role)
-            ->orderBy('id', 'desc')
-            ->first();
-
-        if ($prev_approval && !in_array($prev_approval->status, ['Pending', 'Rejected'])) {
-            $UPCN_counter_pending_by_current_role++;
-
-            $form_upcn = DB::table('form_upcns')
-                ->select('id', 'tanggal_dibuat', 'namaoutlet', 'penerima_nama', 'penerima_nominal_cn')
-                ->where('id', $approval->upcn_id)
+    
+        // ==================== UCN ========================
+        $role_order = ['AE', 'AS', 'RAM', 'PE', 'SM', 'CGM'];
+        $pending_approvals = DB::table('ucn_approval')
+            ->where('role', $current_role)
+            ->where('status', 'Pending')
+            ->get();
+    
+        $UCN_counter_pending_by_current_role = 0;
+        $UCNpendingbyROLE = [];
+    
+        foreach ($pending_approvals as $approval) {
+            $current_index = array_search($current_role, $role_order);
+            if ($current_index === false || $current_index === 0) continue;
+        
+            $prev_role = $role_order[$current_index - 1];
+            $prev_approval = DB::table('ucn_approval')
+                ->where('ucn_id', $approval->ucn_id)
+                ->where('role', $prev_role)
+                ->orderBy('id', 'desc')
                 ->first();
-            if ($form_upcn) $UPCNpendingbyROLE[] = $form_upcn;
+        
+            if ($prev_approval && !in_array($prev_approval->status, ['Pending', 'Rejected'])) {
+                $UCN_counter_pending_by_current_role++;
+            
+                $form_ucn = DB::table('form_ucn')
+                    ->select('id', 'no', 'tanggal_pengajuan', 'nama_pelanggan', 'penerima_nama')
+                    ->where('id', $approval->ucn_id)
+                    ->first();
+                if ($form_ucn) $UCNpendingbyROLE[] = $form_ucn;
+            }
         }
+    
+        // ==================== UPCN ========================
+        $upcn_role_order = ['AE','AS', 'RAM', 'MS', 'SSO','AR','PE', 'SM', 'CGM', 'FAM'];
+    
+        $pending_upcn_approvals = DB::table('upcn_approval')
+            ->where('role', $currentUPCNRole)
+            ->where('status', 'Pending')
+            ->get();
+    
+        $UPCN_counter_pending_by_current_role = 0;
+        $UPCNpendingbyROLE = [];
+    
+        foreach ($pending_upcn_approvals as $approval) {
+            $current_index = array_search($currentUPCNRole, $upcn_role_order);
+            if ($current_index === false || $current_index === 0) continue;
+        
+            $prev_role = $upcn_role_order[$current_index - 1];
+            $prev_approval = DB::table('upcn_approval')
+                ->where('upcn_id', $approval->upcn_id)
+                ->where('role', $prev_role)
+                ->orderBy('id', 'desc')
+                ->first();
+        
+            if ($prev_approval && !in_array($prev_approval->status, ['Pending', 'Rejected'])) {
+                $UPCN_counter_pending_by_current_role++;
+            
+                $form_upcn = DB::table('form_upcns')
+                    ->select('id', 'tanggal_dibuat', 'namaoutlet', 'penerima_nama', 'penerima_nominal_cn')
+                    ->where('id', $approval->upcn_id)
+                    ->first();
+                if ($form_upcn) $UPCNpendingbyROLE[] = $form_upcn;
+            }
+        }
+    
+        // ==================== ALL UCN ========================
+        $ucn_all = DB::table('form_ucn')
+            ->select('id', 'no', 'tanggal_pengajuan', 'nama_pelanggan', 'penerima_nama')
+            ->get();
+        $ucn_all_count = $ucn_all->count();
+    
+        // ==================== UCN DIPROSES ========================
+        $ucn_diproses = DB::table('form_ucn')
+            ->select('form_ucn.id', 'no', 'tanggal_pengajuan', 'nama_pelanggan', 'penerima_nama')
+            ->join('ucn_approval', 'form_ucn.id', '=', 'ucn_approval.ucn_id')
+            ->where('ucn_approval.status', 'Pending')
+            ->whereNotIn('form_ucn.id', function($query) {
+                $query->select('ucn_id')
+                    ->from('ucn_approval')
+                    ->where('status', 'Rejected');
+            })->get();
+        $ucn_diproses_count = collect($ucn_diproses)->unique('id')->count();
+        
+        // ==================== UCN DITOLAK ========================
+        $ucn_ditolak = DB::table('form_ucn')
+            ->select('form_ucn.id', 'no', 'tanggal_pengajuan', 'nama_pelanggan', 'penerima_nama')
+            ->join('ucn_approval', 'form_ucn.id', '=', 'ucn_approval.ucn_id')
+            ->where('ucn_approval.status', 'Rejected')
+            ->get();
+        $ucn_ditolak_count = $ucn_ditolak->count();
+        
+        // ==================== UCN DISETUJUI ========================
+        $ucn_disetujui = DB::table('form_ucn')
+            ->select('form_ucn.id', 'no', 'tanggal_pengajuan', 'nama_pelanggan', 'penerima_nama')
+            ->join('ucn_approval', 'form_ucn.id', '=', 'ucn_approval.ucn_id')
+            ->whereIn('ucn_approval.status', ['Approved', 'Submitted'])
+            ->whereNotIn('form_ucn.id', function ($query) {
+                $query->select('ucn_id')
+                    ->from('ucn_approval')
+                    ->whereIn('status', ['Pending', 'Rejected']);
+            })->get();
+        $ucn_disetujui_count = collect($ucn_disetujui)->unique('id')->count();
+        
+        // ==================== UPCN DIBUAT ========================
+        $upcn_dibuat = DB::table('form_upcns')
+            ->select('id', 'tanggal_dibuat', 'namaoutlet', 'penerima_nama', 'penerima_nominal_cn')
+            ->get();
+        $upcn_dibuat_count = $upcn_dibuat->count();
+        
+        // ==================== UPCN DIPROSES ========================
+        $upcn_diproses = DB::table('form_upcns')
+            ->select('form_upcns.id', 'tanggal_dibuat', 'namaoutlet', 'penerima_nama', 'penerima_nominal_cn')
+            ->join('upcn_approval', 'form_upcns.id', '=', 'upcn_approval.upcn_id')
+            ->where('upcn_approval.status', 'Pending')
+            ->whereNotIn('form_upcns.id', function($query) {
+                $query->select('upcn_id')
+                    ->from('upcn_approval')
+                    ->where('status', 'Rejected');
+            })->get();
+        $upcn_diproses_count = collect($upcn_diproses)->unique('id')->count();
+        
+        // ==================== UPCN DITOLAK ========================
+        $upcn_ditolak = DB::table('form_upcns')
+            ->select('form_upcns.id', 'tanggal_dibuat', 'namaoutlet', 'penerima_nama', 'penerima_nominal_cn')
+            ->join('upcn_approval', 'form_upcns.id', '=', 'upcn_approval.upcn_id')
+            ->where('upcn_approval.status', 'Rejected')
+            ->get();
+        $upcn_ditolak_count = collect($upcn_ditolak)->unique('id')->count();
+        
+        // ==================== UPCN DISETUJUI ========================
+        $upcn_disetujui = DB::table('form_upcns')
+            ->select('form_upcns.id', 'tanggal_dibuat', 'namaoutlet', 'penerima_nama', 'penerima_nominal_cn')
+            ->join('upcn_approval', 'form_upcns.id', '=', 'upcn_approval.upcn_id')
+            ->whereIn('upcn_approval.status', ['Approved', 'Submitted'])
+            ->whereNotIn('form_upcns.id', function ($query) {
+                $query->select('upcn_id')
+                    ->from('upcn_approval')
+                    ->whereIn('status', ['Pending', 'Rejected']);
+            })->get();
+        $upcn_disetujui_count = collect($upcn_disetujui)->unique('id')->count();
+        
+        // ==================== ACTIVITY LOG ========================
+        $ucn_activity = DB::table('form_ucn')
+            ->join('ucn_approval', 'form_ucn.id', '=', 'ucn_approval.ucn_id')
+            ->select('form_ucn.id', 'form_ucn.no', 'ucn_approval.status', 'ucn_approval.role', 'ucn_approval.action_date')
+            ->orderBy('ucn_approval.action_date', 'desc')
+            ->limit(50)
+            ->get();
+        
+        $upcn_activity = DB::table('form_upcns')
+            ->join('upcn_approval', 'form_upcns.id', '=', 'upcn_approval.upcn_id')
+            ->select('form_upcns.id', 'upcn_approval.status', 'upcn_approval.role', 'upcn_approval.action_date')
+            ->orderBy('upcn_approval.action_date', 'desc')
+            ->limit(50)
+            ->get();
+        
+        // Kirim ke view
+        return view('cn.dashboard', compact(
+            'UCN_counter_pending_by_current_role',
+            'UCNpendingbyROLE',
+            'upcn_dibuat_count',
+            'upcn_dibuat',
+            'upcn_disetujui_count',
+            'upcn_disetujui',
+            'upcn_ditolak_count',
+            'upcn_ditolak',
+            'upcn_diproses',
+            'upcn_diproses_count',
+            'ucn_diproses',
+            'ucn_diproses_count',
+            'ucn_ditolak',
+            'ucn_ditolak_count',
+            'ucn_disetujui',
+            'ucn_disetujui_count',
+            'ucn_all',
+            'ucn_all_count',
+            'ucn_activity',
+            'upcn_activity',
+            'UPCN_counter_pending_by_current_role',
+            'UPCNpendingbyROLE'
+        ));
     }
-
-    // ==================== ALL UCN ========================
-    $ucn_all = DB::table('form_ucn')
-        ->select('id', 'no', 'tanggal_pengajuan', 'nama_pelanggan', 'penerima_nama')
-        ->get();
-    $ucn_all_count = $ucn_all->count();
-
-    // ==================== UCN DIPROSES ========================
-    $ucn_diproses = DB::table('form_ucn')
-        ->select('form_ucn.id', 'no', 'tanggal_pengajuan', 'nama_pelanggan', 'penerima_nama')
-        ->join('ucn_approval', 'form_ucn.id', '=', 'ucn_approval.ucn_id')
-        ->where('ucn_approval.status', 'Pending')
-        ->whereNotIn('form_ucn.id', function($query) {
-            $query->select('ucn_id')
-                ->from('ucn_approval')
-                ->where('status', 'Rejected');
-        })->get();
-    $ucn_diproses_count = collect($ucn_diproses)->unique('id')->count();
-
-    // ==================== UCN DITOLAK ========================
-    $ucn_ditolak = DB::table('form_ucn')
-        ->select('form_ucn.id', 'no', 'tanggal_pengajuan', 'nama_pelanggan', 'penerima_nama')
-        ->join('ucn_approval', 'form_ucn.id', '=', 'ucn_approval.ucn_id')
-        ->where('ucn_approval.status', 'Rejected')
-        ->get();
-    $ucn_ditolak_count = $ucn_ditolak->count();
-
-    // ==================== UCN DISETUJUI ========================
-    $ucn_disetujui = DB::table('form_ucn')
-        ->select('form_ucn.id', 'no', 'tanggal_pengajuan', 'nama_pelanggan', 'penerima_nama')
-        ->join('ucn_approval', 'form_ucn.id', '=', 'ucn_approval.ucn_id')
-        ->whereIn('ucn_approval.status', ['Approved', 'Submitted'])
-        ->whereNotIn('form_ucn.id', function ($query) {
-            $query->select('ucn_id')
-                ->from('ucn_approval')
-                ->whereIn('status', ['Pending', 'Rejected']);
-        })->get();
-    $ucn_disetujui_count = collect($ucn_disetujui)->unique('id')->count();
-
-    // ==================== UPCN DIBUAT ========================
-    $upcn_dibuat = DB::table('form_upcns')
-        ->select('id', 'tanggal_dibuat', 'namaoutlet', 'penerima_nama', 'penerima_nominal_cn')
-        ->get();
-    $upcn_dibuat_count = $upcn_dibuat->count();
-
-    // ==================== UPCN DIPROSES ========================
-    $upcn_diproses = DB::table('form_upcns')
-        ->select('form_upcns.id', 'tanggal_dibuat', 'namaoutlet', 'penerima_nama', 'penerima_nominal_cn')
-        ->join('upcn_approval', 'form_upcns.id', '=', 'upcn_approval.upcn_id')
-        ->where('upcn_approval.status', 'Pending')
-        ->whereNotIn('form_upcns.id', function($query) {
-            $query->select('upcn_id')
-                ->from('upcn_approval')
-                ->where('status', 'Rejected');
-        })->get();
-    $upcn_diproses_count = collect($upcn_diproses)->unique('id')->count();
-
-    // ==================== UPCN DITOLAK ========================
-    $upcn_ditolak = DB::table('form_upcns')
-        ->select('form_upcns.id', 'tanggal_dibuat', 'namaoutlet', 'penerima_nama', 'penerima_nominal_cn')
-        ->join('upcn_approval', 'form_upcns.id', '=', 'upcn_approval.upcn_id')
-        ->where('upcn_approval.status', 'Rejected')
-        ->get();
-    $upcn_ditolak_count = collect($upcn_ditolak)->unique('id')->count();
-
-    // ==================== UPCN DISETUJUI ========================
-    $upcn_disetujui = DB::table('form_upcns')
-        ->select('form_upcns.id', 'tanggal_dibuat', 'namaoutlet', 'penerima_nama', 'penerima_nominal_cn')
-        ->join('upcn_approval', 'form_upcns.id', '=', 'upcn_approval.upcn_id')
-        ->whereIn('upcn_approval.status', ['Approved', 'Submitted'])
-        ->whereNotIn('form_upcns.id', function ($query) {
-            $query->select('upcn_id')
-                ->from('upcn_approval')
-                ->whereIn('status', ['Pending', 'Rejected']);
-        })->get();
-    $upcn_disetujui_count = collect($upcn_disetujui)->unique('id')->count();
-
-    // ==================== ACTIVITY LOG ========================
-    $ucn_activity = DB::table('form_ucn')
-        ->join('ucn_approval', 'form_ucn.id', '=', 'ucn_approval.ucn_id')
-        ->select('form_ucn.id', 'form_ucn.no', 'ucn_approval.status', 'ucn_approval.role', 'ucn_approval.action_date')
-        ->orderBy('ucn_approval.action_date', 'desc')
-        ->limit(50)
-        ->get();
-
-    $upcn_activity = DB::table('form_upcns')
-        ->join('upcn_approval', 'form_upcns.id', '=', 'upcn_approval.upcn_id')
-        ->select('form_upcns.id', 'upcn_approval.status', 'upcn_approval.role', 'upcn_approval.action_date')
-        ->orderBy('upcn_approval.action_date', 'desc')
-        ->limit(50)
-        ->get();
-
-    // Kirim ke view
-    return view('cn.dashboard', compact(
-        'UCN_counter_pending_by_current_role',
-        'UCNpendingbyROLE',
-        'upcn_dibuat_count',
-        'upcn_dibuat',
-        'upcn_disetujui_count',
-        'upcn_disetujui',
-        'upcn_ditolak_count',
-        'upcn_ditolak',
-        'upcn_diproses',
-        'upcn_diproses_count',
-        'ucn_diproses',
-        'ucn_diproses_count',
-        'ucn_ditolak',
-        'ucn_ditolak_count',
-        'ucn_disetujui',
-        'ucn_disetujui_count',
-        'ucn_all',
-        'ucn_all_count',
-        'ucn_activity',
-        'upcn_activity',
-        'UPCN_counter_pending_by_current_role',
-        'UPCNpendingbyROLE'
-    ));
-}
+// ======================== END Halaman Dashboard ==================================
 }

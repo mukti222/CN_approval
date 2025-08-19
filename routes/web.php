@@ -8,7 +8,7 @@ use App\Http\Controllers\BudgetRayonController;
 // CN Routes Group
 Route::prefix('cn')->middleware(['auth'])->group(function () {
     // ========================================== cn/dashboard ==============================================
-    Route::get('/dashboard', [CN_PageController::class, 'Dasbboard']);
+    Route::get('/dashboard', [CN_PageController::class, 'Dashboard']);
     // ========================================== cn/dashboard ==============================================
 
     // =========================================== form usulan cn ===========================================

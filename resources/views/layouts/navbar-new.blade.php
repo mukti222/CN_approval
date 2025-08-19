@@ -77,8 +77,13 @@
                 </div> --}}
                 <span class="" style="margin-left: 8px;">
                     <span class="op-7">Hi,</span>
+                    @php
+                        $user = Auth::user();
+                        $role = $user->upcnRoles->first()?->role; // ambil role pertama (jika ada)
+                    @endphp
+                                    
                     <span class="fw-bold">
-                        You are logged in as ...... 
+                        You are logged in as {{ $role ?? 'No Role' }}
                     </span>
                 </span>
               </a>

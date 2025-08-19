@@ -1005,7 +1005,7 @@ class CN_PageController extends Controller
 //     return redirect()->back()->with('success', '/Data ga hozon saremashita (Data berhasil disimpan)');
 // }
 
-    public function Dasbboard()
+    public function Dashboard()
     {
         // ================= UCN logika button counter perlu persetujuan ================= 
          $role_order = ['AE', 'AS', 'RAM', 'PE', 'SM', 'CGM'];

@@ -239,6 +239,28 @@
         transform: scale(0.99);
     }
 
+    /* Style untuk approval final (hijau) */
+    .activitytable tr.activity-row-approved td {
+        background: linear-gradient(90deg, #7ed0cf 0%, #ccfff4 100%);
+        color: #222222;
+        font-weight: 600;
+    }
+    .activitytable tr.activity-row-approved:hover td {
+        background: linear-gradient(90deg, #60bbba 0%, #8ee6d1 100%);
+        color: #222222;
+        box-shadow: 0 4px 24px 0 rgba(51,165,163,0.25);
+        transform: scale(1.015);
+        border-radius: 8px;
+        position: relative;
+        z-index: 1;
+    }
+    .activitytable tr.activity-row-approved:active td {
+        background: #3cc3be;
+        color: #ffffff;
+        box-shadow: 0 2px 8px 0 rgba(51,165,163,0.20);
+        transform: scale(0.99);
+    }
+
     /* Animasi masuk untuk dashboard */
     .dashboard-container {
         opacity: 0;
@@ -615,14 +637,12 @@
                         </thead>
                         <tbody>
                            @forelse($ucn_activity as $activity)
-                                @php $isRejected = strtolower($activity->status) === 'rejected'; @endphp
+                                @php 
+                                    $isRejected = strtolower($activity->status) === 'rejected';
+                                    $isFinalApproved = strtolower($activity->status) === 'approved' && strtoupper($activity->role) === 'CGM';
+                                @endphp
                                 @if(strtolower($activity->status) !== 'pending')
-                                {{-- <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" onclick="window.location='{{ url('cn/detail-ucn/'.$activity->id) }}'">
-                                    <td style="padding:5px;">
-                                        No {{ $activity->no }} {{ $activity->status }} oleh {{ $activity->role }} pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
-                                    </td>
-                                </tr> --}}
-                                <tr class="activity-row ucn-activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" 
+                                <tr class="activity-row ucn-activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}{{ $isFinalApproved ? ' activity-row-approved' : '' }}" 
                                     data-url="{{ url('cn/tracking-ucn-approval/'.$activity->id) }}" 
                                     style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;">
                                     <td style="padding:5px;">
@@ -643,7 +663,6 @@
                     </div>
                 
                 </div>
-
                 <div class="activityparent" style="width: 50%; height: 400px; background: ; display: flex; flex-direction: column; align-items: center; padding:15px;">
                     <h6>RIWAYAT AKTIVITAS UPCN</h6>
                     <div class="activitychild" style="flex:1; width:100%; overflow-y:auto; background: #E5F3FE; padding:10px; border-radius:20px; scrollbar-width: thin; scrollbar-color: #aad0ff #f7fafc;">
@@ -652,14 +671,12 @@
                       </thead>
                       <tbody>
                         @forelse($upcn_activity as $activity)
-                            @php $isRejected = strtolower($activity->status) === 'rejected'; @endphp
+                            @php 
+                                $isRejected = strtolower($activity->status) === 'rejected';
+                                $isFinalApproved = strtolower($activity->status) === 'approved' && strtoupper($activity->role) === 'FAM';
+                            @endphp
                             @if(strtolower($activity->status) !== 'pending')
-                            {{-- <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" onclick="window.location='{{ url('cn/tracking-upcn-approval/'.$activity->id) }}'">
-                                <td style="padding:5px;">
-                                    No {{ $activity->id }} {{ $activity->status }} oleh {{ $activity->role }} pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
-                                </td>
-                            </tr> --}}
-                            <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;">
+                            <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}{{ $isFinalApproved ? ' activity-row-approved' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;">
                                 <td style="padding:5px;">
                                     <a href="{{ url('cn/tracking-upcn-approval/'.$activity->id) }}" 
                                        style="display:block; text-decoration:none; color:inherit;">
@@ -691,15 +708,12 @@
                           </thead>
                           <tbody>
                              @forelse($ucn_activity as $activity)
-                                  @php $isRejected = strtolower($activity->status) === 'rejected'; @endphp
+                                  @php 
+                                      $isRejected = strtolower($activity->status) === 'rejected';
+                                      $isFinalApproved = strtolower($activity->status) === 'approved' && strtoupper($activity->role) === 'CGM';
+                                  @endphp
                                   @if(strtolower($activity->status) !== 'pending')
-                                  {{-- <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" 
-                                  onclick="window.location='{{ url('cn/tracking-ucn-approval/'.$activity->id) }}'">
-                                      <td style="padding:5px;">
-                                          No {{ $activity->no }} {{ $activity->status }} oleh {{ $activity->role }} pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
-                                      </td>
-                                  </tr> --}}
-                                  <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" 
+                                  <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}{{ $isFinalApproved ? ' activity-row-approved' : '' }}" 
                                         style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;">
                                         <td style="padding:5px;">
                                             <a href="{{ url('cn/tracking-ucn-approval/'.$activity->id) }}" 
@@ -733,15 +747,12 @@
                         </thead>
                         <tbody>
                           @forelse($upcn_activity as $activity)
-                              @php $isRejected = strtolower($activity->status) === 'rejected'; @endphp
+                              @php 
+                                  $isRejected = strtolower($activity->status) === 'rejected';
+                                  $isFinalApproved = strtolower($activity->status) === 'approved' && strtoupper($activity->role) === 'FAM';
+                              @endphp
                               @if(strtolower($activity->status) !== 'pending')
-                              {{-- <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" 
-                              onclick="window.location='{{ url('cn/tracking-upcn-approval/'.$activity->id) }}'">
-                                  <td style="padding:5px;">
-                                      No {{ $activity->id }} {{ $activity->status }} oleh {{ $activity->role }} pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
-                                  </td>
-                              </tr> --}}
-                              <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" 
+                              <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}{{ $isFinalApproved ? ' activity-row-approved' : '' }}" 
                               style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;">
                               <td style="padding:5px;">
                                   <a href="{{ url('cn/tracking-upcn-approval/'.$activity->id) }}" 
@@ -777,16 +788,12 @@
                       </thead>
                       <tbody>
                         @forelse($upcn_activity as $activity)
-                            @php $isRejected = strtolower($activity->status) === 'rejected'; @endphp
+                            @php 
+                                $isRejected = strtolower($activity->status) === 'rejected';
+                                $isFinalApproved = strtolower($activity->status) === 'approved' && strtoupper($activity->role) === 'FAM';
+                            @endphp 
                             @if(strtolower($activity->status) !== 'pending')
-                            {{-- <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" 
-                               style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;" 
-                                onclick="window.location='{{ url('cn/detail-upcn/'.$activity->id) }}'">
-                                <td style="padding:5px;">
-                                    No {{ $activity->id }} {{ $activity->status }} oleh {{ $activity->role }} pada {{ \Carbon\Carbon::parse($activity->action_date)->format('d/m/Y') }}
-                                </td>
-                            </tr> --}}
-                            <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}" 
+                            <tr class="activity-row{{ $isRejected ? ' activity-row-rejected' : '' }}{{ $isFinalApproved ? ' activity-row-approved' : '' }}" 
                             style="cursor:pointer; transition: background 0.2s, box-shadow 0.2s;">
                             <td style="padding:5px;">
                                 <a href="{{ url('cn/detail-upcn/'.$activity->id) }}" 
